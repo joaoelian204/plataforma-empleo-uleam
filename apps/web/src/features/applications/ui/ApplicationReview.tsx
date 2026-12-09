@@ -1,0 +1,162 @@
+import { useWorkspace } from "../../../app/WorkspaceProvider";
+import { catalogs } from "../../../data/catalogs";
+import type { Application, ApplicationStatus } from "../domain/application";
+import { transitions } from "../domain/application";
+import { Status, statusLabels } from "../../../shared/ui/Status";
+import { Field } from "../../../shared/ui/Field";
+import { Feedback } from "../../../shared/ui/Feedback";
+import { useEditor } from "../../../shared/ui/useEditor";
+import { matchSkills } from "../../matching/domain/match";
+import { CandidateSummary } from "../../candidates/ui/CandidateSummary";
+import { ReviewAnswerForm } from "./HumanReview";
+
+export function ApplicationReview({
+  application,
+}: {
+  application: Application;
+}) {
+  const { state, runtime, user } = useWorkspace();
+  const editor = useEditor({
+    status: "",
+    note: "",
+    reason: "",
+    interviewAt: "",
+    interviewPlace: "",
+    startDate: "",
+  });
+  const candidate = state.users.find(
+    (item) => item.id === application.candidateId,
+  )!;
+  const profile = state.profiles.find((item) => item.userId === candidate.id);
+  const vacancy = state.vacancies.find(
+    (item) => item.id === application.vacancyId,
+  )!;
+  const match = profile ? matchSkills(profile, vacancy.skills) : null;
+  const allowed = transitions[application.status];
+  return (
+    <article className="vacancy-row">
+      <div className="row-heading">
+        <h2>{candidate.name}</h2>
+        <Status value={application.status} />
+      </div>
+      <p>{vacancy.title}</p>
+      {profile && <CandidateSummary candidate={candidate} profile={profile} />}
+      {match && (
+        <details>
+          <summary>Compatibilidad explicable (apoyo): {match.score}%</summary>
+          <p>
+            Coinciden: {match.matched.join(", ") || "Ninguna"}. Por fortalecer:{" "}
+            {match.missing.join(", ") || "Ninguna"}.
+          </p>
+          <p>{match.explanation}</p>
+        </details>
+      )}
+      {application.rejectionReason && (
+        <p>Motivo de descarte: {application.rejectionReason}</p>
+      )}
+      <ReviewAnswerForm application={application} />
+      {allowed.length > 0 && (
+        <form
+          noValidate
+          onSubmit={(event) =>
+            editor.submit(
+              event,
+              () => {
+                runtime.applications.advance(
+                  user!.id,
+                  application.id,
+                  editor.value.status as ApplicationStatus,
+                  editor.value,
+                );
+                editor.setValue((current) => ({
+                  ...current,
+                  status: "",
+                  note: "",
+                  reason: "",
+                }));
+              },
+              "Estado del proceso actualizado.",
+            )
+          }
+        >
+          <div className="form-grid">
+            <Field
+              name="status"
+              label="Próximo estado"
+              value={editor.value.status}
+              options={allowed}
+              optionLabel={(status) => statusLabels[status]}
+              placeholder="Selecciona el avance"
+              onChange={(v) => editor.set("status", String(v))}
+              errors={editor.errors}
+            />
+            {editor.value.status === "rejected" && (
+              <Field
+                name="reason"
+                label="Motivo de descarte"
+                required
+                options={catalogs.rejectionReasons}
+                value={editor.value.reason}
+                onChange={(v) => editor.set("reason", String(v))}
+                errors={editor.errors}
+                hint="Se informa al candidato."
+              />
+            )}
+            <Field
+              name="note"
+              label="Mensaje para el candidato"
+              type="textarea"
+              hint="Opcional. Hasta 2000 caracteres."
+              value={editor.value.note}
+              onChange={(v) => editor.set("note", String(v))}
+              errors={editor.errors}
+            />
+            {editor.value.status === "interview" && (
+              <>
+                <Field
+                  name="interviewAt"
+                  label="Fecha y hora de entrevista"
+                  type="datetime-local"
+                  required
+                  value={editor.value.interviewAt}
+                  onChange={(v) => editor.set("interviewAt", String(v))}
+                  errors={editor.errors}
+                />
+                <Field
+                  name="interviewPlace"
+                  label="Lugar o enlace de entrevista"
+                  required
+                  value={editor.value.interviewPlace}
+                  onChange={(v) => editor.set("interviewPlace", String(v))}
+                  errors={editor.errors}
+                />
+              </>
+            )}
+            {editor.value.status === "hired" && (
+              <Field
+                name="startDate"
+                label="Fecha de inicio de contratación"
+                type="date"
+                required
+                value={editor.value.startDate}
+                onChange={(v) => editor.set("startDate", String(v))}
+                errors={editor.errors}
+              />
+            )}
+          </div>
+          <Feedback errors={editor.errors} message={editor.message} />
+          <button disabled={editor.busy || !editor.value.status}>
+            Guardar avance
+          </button>
+        </form>
+      )}
+      {application.status === "hired" && (
+        <p>
+          {application.confirmed
+            ? "Contratación confirmada por el candidato."
+            : "Pendiente de confirmación del candidato."}
+        </p>
+      )}
+    </article>
+  );
+}
