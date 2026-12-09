@@ -1,0 +1,53 @@
+[
+  {
+    "id": "vacancy-react",
+    "title": "Desarrollador/a frontend junior",
+    "description": "Participa en el desarrollo de interfaces accesibles para una plataforma de servicios. Colaborarás con diseño y producto, escribirás componentes reutilizables y probarás los recorridos principales.",
+    "career": "Ingeniería de Software",
+    "city": "Manta",
+    "modality": "Híbrido",
+    "contract": "Indefinido",
+    "salaryMin": 750,
+    "salaryMax": 1000,
+    "positions": 2,
+    "skills": [
+      { "name": "React", "level": "Básico" },
+      { "name": "TypeScript", "level": "Básico" },
+      { "name": "Comunicación", "level": "Intermedio" }
+    ]
+  },
+  {
+    "id": "vacancy-data",
+    "title": "Asistente de análisis de datos",
+    "description": "Organiza información operativa, prepara reportes y ayuda a interpretar indicadores. Buscamos una persona interesada en aprender, documentar su trabajo y colaborar con distintos equipos.",
+    "career": "Administración de Empresas",
+    "city": "Portoviejo",
+    "modality": "Remoto",
+    "contract": "Plazo fijo",
+    "salaryMin": 650,
+    "salaryMax": 850,
+    "positions": 1,
+    "skills": [
+      { "name": "Análisis de datos", "level": "Básico" },
+      { "name": "Excel", "level": "Intermedio" },
+      { "name": "Comunicación", "level": "Básico" }
+    ]
+  },
+  {
+    "id": "vacancy-design",
+    "title": "Pasante de diseño de interfaces",
+    "description": "Acompaña al equipo de producto en la investigación de usuarios, organización de contenido y diseño de pantallas. Tendrás tutoría y participarás en pruebas de usabilidad y revisión de accesibilidad.",
+    "career": "Ingeniería de Software",
+    "city": "Manta",
+    "modality": "Presencial",
+    "contract": "Prácticas",
+    "salaryMin": 250,
+    "salaryMax": 350,
+    "positions": 1,
+    "skills": [
+      { "name": "Diseño de interfaces", "level": "Básico" },
+      { "name": "Comunicación", "level": "Básico" },
+      { "name": "Gestión de proyectos", "level": "Básico" }
+    ]
+  }
+]
