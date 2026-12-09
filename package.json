@@ -1,0 +1,18 @@
+{
+  "name": "plataforma-empleo-uleam",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@12.26.0",
+  "scripts": {
+    "dev": "pnpm --filter @uleam/web dev",
+    "dev:web": "pnpm --filter @uleam/web dev",
+    "preview": "pnpm --filter @uleam/web preview",
+    "format": "pnpm --filter @uleam/web format",
+    "format:check": "pnpm --filter @uleam/web format:check",
+    "test:e2e": "pnpm --filter @uleam/web test:e2e",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  }
+}
