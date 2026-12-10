@@ -92,6 +92,9 @@ export async function createSeed(
         phone: "0990000001",
         website: "https://example.test",
         representative: "Luis Demo",
+        representativeRole: "Gerente general",
+        representativeEmail: "representante@example.test",
+        representativePhone: "0990000002",
         description:
           "Organización ficticia utilizada para demostrar el registro empresarial, la publicación de oportunidades y el seguimiento de postulaciones dentro de la plataforma.",
         documents,

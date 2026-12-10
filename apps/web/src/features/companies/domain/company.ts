@@ -32,6 +32,9 @@ export const companyInputSchema = z.object({
   phone,
   website: httpsUrl,
   representative: text(3, 120),
+  representativeRole: text(3, 80),
+  representativeEmail: email,
+  representativePhone: phone,
   description: text(100, 1500),
   documents: z
     .array(fileSchema)
@@ -39,6 +42,10 @@ export const companyInputSchema = z.object({
   privacy: consent,
 });
 export const companySchema = companyInputSchema.extend({
+  // Empresas guardadas antes de añadir los datos del representante se leen vacías.
+  representativeRole: z.string().default(""),
+  representativeEmail: z.string().default(""),
+  representativePhone: z.string().default(""),
   id: z.string(),
   userId: z.string(),
   status: companyStatus,

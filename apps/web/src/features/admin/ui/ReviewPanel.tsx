@@ -39,6 +39,13 @@ export function CompanyReview({ company }: { company: Company }) {
         <p>
           {company.representative} · {company.email} · {company.phone}
         </p>
+        {company.representativeRole && (
+          <p>
+            Representante legal: {company.representative} ·{" "}
+            {company.representativeRole} · {company.representativeEmail} ·{" "}
+            {company.representativePhone}
+          </p>
+        )}
         <p>{company.address}</p>
         <ul>
           {company.documents.map((file) => (

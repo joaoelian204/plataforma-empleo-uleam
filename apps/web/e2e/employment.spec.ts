@@ -17,6 +17,9 @@ test("empresa nueva, aprobación, vacante, postulación y selección hasta contr
     ["Correo institucional", "empresa-nueva@example.test"],
     ["Celular de contacto", "0990000003"],
     ["Representante legal", "Persona Ficticia"],
+    ["Cargo del representante", "Gerente general"],
+    ["Correo del representante", "representante-nuevo@example.test"],
+    ["Celular del representante", "0990000004"],
     [
       "Descripción de la empresa",
       "Empresa ficticia para probar el registro, aprobación de documentos y publicación de vacantes de empleo. Este escenario utiliza únicamente información de demostración.",
