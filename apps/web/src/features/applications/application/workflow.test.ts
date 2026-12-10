@@ -187,6 +187,43 @@ describe("flujo de empleo y permisos", () => {
       "Consulta de perfil de candidato",
     );
   });
+  it("guarda borradores de vacante y solo luego los envía a revisión", async () => {
+    const runtime = await testRuntime();
+    const vacancy = runtime.repository.read().vacancies[0];
+    const service = vacancyService(runtime);
+    const draft = service.create("company-demo", vacancy, false);
+    expect(draft.status).toBe("draft");
+    expect(() =>
+      service.review("admin-demo", draft.id, "published", ""),
+    ).toThrow("ya fue revisada");
+    service.update("company-demo", draft.id, { ...vacancy, benefits: "Seguro" }, false);
+    service.submitDraft("company-demo", draft.id);
+    expect(
+      runtime.repository.read().vacancies.find((item) => item.id === draft.id)
+        ?.status,
+    ).toBe("in_review");
+    expect(() => service.submitDraft("company-demo", draft.id)).toThrow(
+      "borradores",
+    );
+  });
+  it("registra carta de presentación y calificación de 1 a 5", async () => {
+    const runtime = await testRuntime();
+    const service = applicationService(runtime);
+    expect(() =>
+      service.apply("candidate-demo", "vacancy-react", true, "x".repeat(1501)),
+    ).toThrow("1500");
+    service.apply("candidate-demo", "vacancy-react", true, "  Me interesa.  ");
+    const id = runtime.repository.read().applications[0].id;
+    expect(runtime.repository.read().applications[0].coverLetter).toBe(
+      "Me interesa.",
+    );
+    expect(() => service.rate("company-demo", id, 6)).toThrow("1 a 5");
+    expect(() => service.rate("candidate-demo", id, 3)).toThrow();
+    service.rate("company-demo", id, 4);
+    expect(runtime.repository.read().applications[0].rating).toBe(4);
+    service.rate("company-demo", id, null);
+    expect(runtime.repository.read().applications[0].rating).toBeNull();
+  });
   it("informa el salario mínimo junto al campo", async () => {
     const runtime = await testRuntime();
     const vacancy = runtime.repository.read().vacancies[0];

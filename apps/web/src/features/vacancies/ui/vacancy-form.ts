@@ -9,6 +9,9 @@ export const emptyVacancy = {
   city: "",
   modality: "",
   contract: "",
+  workday: "",
+  experience: "",
+  benefits: "",
   salaryMin: "",
   salaryMax: "",
   positions: "1",
@@ -41,6 +44,18 @@ export const vacancyFields: FieldSpec[] = [
     label: "Tipo de contrato",
     required: true,
     options: catalogs.contracts,
+  },
+  {
+    name: "workday",
+    label: "Jornada",
+    required: true,
+    options: catalogs.workdays,
+  },
+  {
+    name: "experience",
+    label: "Experiencia mínima",
+    required: true,
+    options: catalogs.experiences,
   },
   {
     name: "positions",
@@ -79,5 +94,11 @@ export const vacancyFields: FieldSpec[] = [
     required: true,
     type: "textarea",
     hint: "Entre 100 y 3000 caracteres. Explica las tareas y condiciones.",
+  },
+  {
+    name: "benefits",
+    label: "Beneficios adicionales",
+    type: "textarea",
+    hint: "Opcional. Hasta 500 caracteres.",
   },
 ];

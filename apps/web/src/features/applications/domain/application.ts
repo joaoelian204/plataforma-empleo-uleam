@@ -21,6 +21,10 @@ export const applicationSchema = z.object({
   createdAt: z.string(),
   consentVersion: z.string(),
   note: z.string(),
+  /** Carta de presentación opcional del candidato (A.6, hasta 1.500 caracteres). */
+  coverLetter: z.string().default(""),
+  /** Calificación interna del reclutador de 1 a 5 (A.7); null si no se calificó. */
+  rating: z.number().int().min(1).max(5).nullable().default(null),
   interviewAt: z.string(),
   interviewPlace: z.string(),
   startDate: z.union([date, z.literal("")]),

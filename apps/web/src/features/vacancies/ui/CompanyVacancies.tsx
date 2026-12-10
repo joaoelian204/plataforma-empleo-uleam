@@ -43,10 +43,27 @@ export function CompanyVacancies() {
           <div className="button-row">
             <Link to={`/vacantes/${vacancy.id}`}>Ver detalle</Link>
             <Link to="/seleccion">Gestionar candidatos</Link>
-            {["observed", "in_review", "paused"].includes(vacancy.status) && (
+            {["draft", "observed", "in_review", "paused"].includes(
+              vacancy.status,
+            ) && (
               <Link to={`/vacantes/${vacancy.id}/editar`}>
-                Corregir vacante
+                {vacancy.status === "draft"
+                  ? "Editar borrador"
+                  : "Corregir vacante"}
               </Link>
+            )}
+            {vacancy.status === "draft" && (
+              <button
+                onClick={(event) =>
+                  editor.submit(
+                    event,
+                    () => runtime.vacancies.submitDraft(user!.id, vacancy.id),
+                    "Vacante enviada a revisión.",
+                  )
+                }
+              >
+                Enviar a revisión
+              </button>
             )}
             {["published", "paused"].includes(vacancy.status) && (
               <>

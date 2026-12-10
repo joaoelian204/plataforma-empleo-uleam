@@ -11,7 +11,7 @@ import { effectiveStatus } from "../domain/vacancy";
 export function VacancyDetail() {
   const { id } = useParams();
   const { state, user, runtime } = useWorkspace();
-  const editor = useEditor({ consent: false });
+  const editor = useEditor({ consent: false, coverLetter: "" });
   const vacancy = state.vacancies.find((item) => item.id === id);
   const company = state.companies.find(
     (item) => item.id === vacancy?.companyId,
@@ -73,6 +73,16 @@ export function VacancyDetail() {
             <dd>{vacancy.modality}</dd>
             <dt>Contrato</dt>
             <dd>{vacancy.contract}</dd>
+            <dt>Jornada</dt>
+            <dd>{vacancy.workday}</dd>
+            <dt>Experiencia mínima</dt>
+            <dd>{vacancy.experience}</dd>
+            {vacancy.benefits && (
+              <>
+                <dt>Beneficios</dt>
+                <dd className="preserve">{vacancy.benefits}</dd>
+              </>
+            )}
             <dt>Carrera</dt>
             <dd>{vacancy.career}</dd>
             <dt>Plazas</dt>
@@ -114,11 +124,21 @@ export function VacancyDetail() {
                       user.id,
                       vacancy.id,
                       editor.value.consent,
+                      editor.value.coverLetter,
                     ),
                   "Postulación enviada.",
                 )
               }
             >
+              <Field
+                name="coverLetter"
+                label="Carta de presentación"
+                type="textarea"
+                hint="Opcional. Hasta 1500 caracteres."
+                value={editor.value.coverLetter}
+                onChange={(v) => editor.set("coverLetter", String(v))}
+                errors={editor.errors}
+              />
               <Field
                 name="consent"
                 type="checkbox"

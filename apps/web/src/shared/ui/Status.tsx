@@ -4,6 +4,7 @@ export const statusLabels: Record<string, string> = {
   approved: "Aprobada",
   rejected: "Descartada / rechazada",
   suspended: "Suspendida",
+  draft: "Borrador",
   in_review: "En revisión",
   published: "Publicada",
   paused: "Pausada",

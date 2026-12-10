@@ -4,6 +4,7 @@ import { amount, date, text } from "../../../shared/domain/validation";
 import { skillSchema } from "../../candidates/domain/profile";
 
 export const vacancyStatus = z.enum([
+  "draft",
   "in_review",
   "observed",
   "published",
@@ -23,6 +24,9 @@ export const vacancyFields = z.object({
   city: z.enum(catalogs.cities),
   modality: z.enum(catalogs.modalities),
   contract: z.enum(catalogs.contracts),
+  workday: z.enum(catalogs.workdays),
+  experience: z.enum(catalogs.experiences),
+  benefits: text(0, 500),
   salaryMin: amount,
   salaryMax: amount,
   positions: z.coerce
@@ -53,6 +57,10 @@ export const vacancyInputSchema = vacancyFields
     message: "El cierre debe ser posterior a la publicación.",
   });
 export const vacancySchema = vacancyFields.extend({
+  // Vacantes guardadas antes de añadir estos campos se leen con valores neutros.
+  workday: z.enum(catalogs.workdays).default("Completa"),
+  experience: z.enum(catalogs.experiences).default("Sin experiencia"),
+  benefits: z.string().default(""),
   id: z.string(),
   companyId: z.string(),
   status: vacancyStatus,

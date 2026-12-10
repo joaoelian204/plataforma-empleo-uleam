@@ -44,7 +44,15 @@ export const catalogs = {
     "Servicios profesionales",
   ],
   levels: ["Básico", "Intermedio", "Avanzado"],
-  academicStates: ["Estudiante de último nivel", "Egresado", "Graduado"],
+  workdays: ["Completa", "Parcial", "Por turnos"],
+  experiences: [
+    "Sin experiencia",
+    "6 meses",
+    "1 año",
+    "2 años",
+    "3 años",
+    "5 años o más",
+  ],  academicStates: ["Estudiante de último nivel", "Egresado", "Graduado"],
   rejectionReasons: [
     "No cumple las competencias requeridas",
     "La formación no corresponde al cargo",

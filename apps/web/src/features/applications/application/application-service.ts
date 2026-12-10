@@ -50,7 +50,20 @@ function track(
 
 export function applicationService(runtime: Runtime) {
   return {
-    apply(actor: string, vacancyId: string, consent: boolean) {
+    apply(
+      actor: string,
+      vacancyId: string,
+      consent: boolean,
+      coverLetter = "",
+    ) {
+      const letter = coverLetter.trim();
+      if (letter.length > 1500 || /[<>]/.test(letter))
+        throw new FieldValidationError({
+          coverLetter:
+            letter.length > 1500
+              ? "Usa como máximo 1500 caracteres."
+              : "Escribe texto sin etiquetas HTML.",
+        });
       return transact(
         runtime,
         actor,
@@ -100,6 +113,8 @@ export function applicationService(runtime: Runtime) {
             createdAt: runtime.now(),
             consentVersion: demoConfig.consentVersion,
             note: "",
+            coverLetter: letter,
+            rating: null,
             interviewAt: "",
             interviewPlace: "",
             startDate: "",
@@ -190,6 +205,24 @@ export function applicationService(runtime: Runtime) {
           );
           if (hiredCount(state, vacancy.id) >= vacancy.positions)
             vacancy.status = "closed";
+        },
+      );
+    },
+    /** Calificación interna del candidato por la empresa (A.7: 1 a 5, opcional). */
+    rate(actor: string, id: string, rating: number | null) {
+      if (rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5))
+        throw new FieldValidationError({
+          rating: "Selecciona una calificación de 1 a 5.",
+        });
+      return transact(
+        runtime,
+        actor,
+        ["company"],
+        "Calificación de candidato",
+        id,
+        (state) => {
+          const { application } = companyApplication(state, actor, id);
+          application.rating = rating;
         },
       );
     },

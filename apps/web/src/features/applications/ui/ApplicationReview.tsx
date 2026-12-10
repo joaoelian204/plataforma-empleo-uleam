@@ -24,6 +24,7 @@ export function ApplicationReview({
     interviewPlace: "",
     startDate: "",
   });
+  const ratingEditor = useEditor({ rating: String(application.rating ?? "") });
   const candidate = state.users.find(
     (item) => item.id === application.candidateId,
   )!;
@@ -51,6 +52,46 @@ export function ApplicationReview({
           <p>{match.explanation}</p>
         </details>
       )}
+      {application.coverLetter && (
+        <details>
+          <summary>Carta de presentación</summary>
+          <p className="preserve">{application.coverLetter}</p>
+        </details>
+      )}
+      <form
+        noValidate
+        onSubmit={(event) =>
+          ratingEditor.submit(
+            event,
+            () =>
+              runtime.applications.rate(
+                user!.id,
+                application.id,
+                ratingEditor.value.rating
+                  ? Number(ratingEditor.value.rating)
+                  : null,
+              ),
+            "Calificación guardada.",
+          )
+        }
+      >
+        <div className="form-grid">
+          <Field
+            name="rating"
+            label="Calificación del candidato"
+            options={["1", "2", "3", "4", "5"]}
+            placeholder="Sin calificar"
+            hint="Opcional, de 1 a 5. Solo la ve tu equipo."
+            value={ratingEditor.value.rating}
+            onChange={(v) => ratingEditor.set("rating", String(v))}
+            errors={ratingEditor.errors}
+          />
+        </div>
+        <Feedback errors={ratingEditor.errors} message={ratingEditor.message} />
+        <button className="secondary" disabled={ratingEditor.busy}>
+          Guardar calificación
+        </button>
+      </form>
       {application.rejectionReason && (
         <p>Motivo de descarte: {application.rejectionReason}</p>
       )}

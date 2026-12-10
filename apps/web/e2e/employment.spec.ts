@@ -62,6 +62,8 @@ test("empresa nueva, aprobación, vacante, postulación y selección hasta contr
   await page.getByLabel("Cantón de trabajo").selectOption("Manta");
   await page.getByLabel("Modalidad", { exact: false }).selectOption("Remoto");
   await page.getByLabel("Tipo de contrato").selectOption("Indefinido");
+  await page.getByLabel("Jornada").selectOption("Completa");
+  await page.getByLabel("Experiencia mínima").selectOption("Sin experiencia");
   await page.getByLabel("Remuneración mínima").fill("800");
   await page.getByLabel("Remuneración máxima").fill("1000");
   const future = new Date();

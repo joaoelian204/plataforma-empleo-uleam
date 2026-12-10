@@ -20,14 +20,16 @@ function assertFutureClose(closes: string, today: string) {
 export function vacancyService(runtime: Runtime) {
   const today = () => runtime.now().slice(0, 10);
   return {
-    update(actor: string, id: string, input: unknown) {
+    update(actor: string, id: string, input: unknown, send = true) {
       const data = vacancyInputSchema.parse(input);
       assertFutureClose(data.closes, today());
       return transact(
         runtime,
         actor,
         ["company"],
-        "Vacante corregida y enviada a revisión",
+        send
+          ? "Vacante corregida y enviada a revisión"
+          : "Borrador de vacante guardado",
         id,
         (state) => {
           const company = approvedCompany(state, actor);
@@ -36,23 +38,52 @@ export function vacancyService(runtime: Runtime) {
           );
           if (
             !vacancy ||
-            !["observed", "in_review", "paused"].includes(vacancy.status)
+            !["draft", "observed", "in_review", "paused"].includes(
+              vacancy.status,
+            )
           )
             throw new Error(
-              "Solo puedes corregir vacantes observadas, en revisión o pausadas de tu empresa.",
+              "Solo puedes corregir borradores y vacantes observadas, en revisión o pausadas de tu empresa.",
             );
-          Object.assign(vacancy, data, { status: "in_review", reviewNote: "" });
+          if (!send && vacancy.status !== "draft")
+            throw new Error(
+              "Solo un borrador puede guardarse sin enviarlo a revisión.",
+            );
+          Object.assign(vacancy, data, {
+            status: send ? "in_review" : "draft",
+            reviewNote: "",
+          });
         },
       );
     },
-    create(actor: string, input: unknown) {
+    /** Envía a revisión un borrador ya guardado (A.5: Borrador → En revisión). */
+    submitDraft(actor: string, id: string) {
+      return transact(
+        runtime,
+        actor,
+        ["company"],
+        "Borrador de vacante enviado a revisión",
+        id,
+        (state) => {
+          const company = approvedCompany(state, actor);
+          const vacancy = state.vacancies.find(
+            (item) => item.id === id && item.companyId === company?.id,
+          );
+          if (!vacancy || vacancy.status !== "draft")
+            throw new Error("Solo puedes enviar borradores de tu empresa.");
+          assertFutureClose(vacancy.closes, today());
+          vacancy.status = "in_review";
+        },
+      );
+    },
+    create(actor: string, input: unknown, send = true) {
       const data = vacancyInputSchema.parse(input);
       assertFutureClose(data.closes, today());
       return transact(
         runtime,
         actor,
         ["company"],
-        "Vacante enviada a revisión",
+        send ? "Vacante enviada a revisión" : "Borrador de vacante guardado",
         (vacancy: Vacancy) => vacancy.id,
         (state) => {
           const company = approvedCompany(state, actor);
@@ -64,7 +95,7 @@ export function vacancyService(runtime: Runtime) {
             ...data,
             id: runtime.id(),
             companyId: company.id,
-            status: "in_review",
+            status: send ? "in_review" : "draft",
             reviewNote: "",
           };
           state.vacancies.unshift(vacancy);

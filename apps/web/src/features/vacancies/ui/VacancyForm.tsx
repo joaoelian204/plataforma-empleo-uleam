@@ -84,7 +84,35 @@ export function VacancyForm() {
           error={editor.errors.skills}
         />
         <Feedback errors={editor.errors} message={editor.message} />
-        <button disabled={editor.busy}>Enviar vacante a revisión</button>
+        <div className="button-row">
+          <button disabled={editor.busy}>Enviar vacante a revisión</button>
+          {(!id || current?.status === "draft") && (
+            <button
+              type="button"
+              className="secondary"
+              disabled={editor.busy}
+              onClick={(event) =>
+                editor.submit(
+                  event,
+                  () => {
+                    if (id)
+                      runtime.vacancies.update(
+                        user!.id,
+                        id,
+                        editor.value,
+                        false,
+                      );
+                    else runtime.vacancies.create(user!.id, editor.value, false);
+                    navigate("/mis-vacantes");
+                  },
+                  "Borrador guardado.",
+                )
+              }
+            >
+              Guardar como borrador
+            </button>
+          )}
+        </div>
       </form>
     </section>
   );
