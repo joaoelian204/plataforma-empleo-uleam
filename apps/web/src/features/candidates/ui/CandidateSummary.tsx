@@ -51,6 +51,15 @@ export function CandidateSummary({
             </li>
           ))}
         </ul>
+        {profile.languages.length > 0 && (
+          <ul>
+            {profile.languages.map((language) => (
+              <li key={language.name}>
+                Idioma: {language.name} · {language.level}
+              </li>
+            ))}
+          </ul>
+        )}
         {profile.certificates.length > 0 && (
           <ul>
             {profile.certificates.map((file) => (

@@ -3,6 +3,7 @@ import { Field } from "../../../shared/ui/Field";
 import { Feedback } from "../../../shared/ui/Feedback";
 import { SkillsEditor } from "../../../shared/ui/SkillsEditor";
 import { DocumentsEditor } from "../../../shared/ui/DocumentsEditor";
+import { LanguagesEditor } from "../../../shared/ui/LanguagesEditor";
 import { useEditor } from "../../../shared/ui/useEditor";
 import {
   clearDraft,
@@ -95,6 +96,11 @@ export function ProfilePage() {
           value={editor.value.skills}
           onChange={(v) => editor.set("skills", v)}
           error={editor.errors.skills}
+        />
+        <LanguagesEditor
+          value={editor.value.languages}
+          onChange={(v) => editor.set("languages", v)}
+          error={editor.errors.languages}
         />
         <EducationEditor
           value={editor.value.education}

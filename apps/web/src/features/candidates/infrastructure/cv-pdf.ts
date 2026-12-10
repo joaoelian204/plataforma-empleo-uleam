@@ -27,6 +27,10 @@ export function createCv(user: User, profile: CandidateProfile): jsPDF {
   line(profile.summary);
   line("Competencias", 14);
   profile.skills.forEach((skill) => line(`${skill.name}: ${skill.level}`));
+  if (profile.languages.length) {
+    line("Idiomas", 14);
+    profile.languages.forEach((item) => line(`${item.name}: ${item.level}`));
+  }
   line("Formación académica", 14);
   profile.education.forEach((item) =>
     line(

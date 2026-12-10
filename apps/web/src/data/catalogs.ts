@@ -52,7 +52,9 @@ export const catalogs = {
     "2 años",
     "3 años",
     "5 años o más",
-  ],  academicStates: ["Estudiante de último nivel", "Egresado", "Graduado"],
+  ],
+  languages: ["Inglés", "Francés", "Alemán", "Italiano", "Portugués"],
+  languageLevels: ["A1", "A2", "B1", "B2", "C1", "C2"],  academicStates: ["Estudiante de último nivel", "Egresado", "Graduado"],
   rejectionReasons: [
     "No cumple las competencias requeridas",
     "La formación no corresponde al cargo",

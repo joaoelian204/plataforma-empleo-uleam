@@ -14,6 +14,10 @@ export const skillSchema = z.object({
   name: z.enum(catalogs.skills),
   level: z.enum(catalogs.levels),
 });
+export const languageSchema = z.object({
+  name: z.enum(catalogs.languages),
+  level: z.enum(catalogs.languageLevels),
+});
 export const educationSchema = z
   .object({
     institution: text(3, 120),
@@ -57,6 +61,14 @@ export const profileSchema = z
       .array(skillSchema)
       .min(3, "Selecciona al menos 3 competencias.")
       .max(15),
+    languages: z
+      .array(languageSchema)
+      .max(catalogs.languages.length)
+      .refine(
+        (items) => new Set(items.map((item) => item.name)).size === items.length,
+        "Cada idioma puede registrarse una sola vez.",
+      )
+      .default([]),
     education: z
       .array(educationSchema)
       .min(1, "Agrega tu formación académica.")
@@ -76,6 +88,7 @@ export const profileSchema = z
   });
 export type CandidateProfile = z.infer<typeof profileSchema>;
 export type Skill = z.infer<typeof skillSchema>;
+export type Language = z.infer<typeof languageSchema>;
 
 export function isAdult(birthDate: string, today: string): boolean {
   const birthday = new Date(birthDate + "T00:00:00Z");

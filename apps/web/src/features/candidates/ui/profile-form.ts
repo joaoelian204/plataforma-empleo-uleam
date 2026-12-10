@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { fileSchema } from "../../../shared/domain/validation";
-import { skillSchema } from "../domain/profile";
+import { languageSchema, skillSchema } from "../domain/profile";
 import type { FieldSpec } from "../../../shared/ui/Field";
 import { catalogs } from "../../../data/catalogs";
 
@@ -14,6 +14,7 @@ export const profileDraftSchema = z.object({
   summary: z.string(),
   portfolio: z.string(),
   skills: z.array(skillSchema),
+  languages: z.array(languageSchema),
   education: z.array(
     z.object({
       institution: z.string(),
@@ -48,6 +49,7 @@ export const emptyProfile: ProfileDraft = {
   summary: "",
   portfolio: "",
   skills: [],
+  languages: [],
   education: [],
   experience: [],
   noExperience: false,
