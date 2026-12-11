@@ -6,6 +6,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
+import { UleamEmblem } from "../shared/ui/UleamEmblem";
 import { useWorkspace } from "./WorkspaceProvider";
 import { navigation, roleLabels } from "./navigation";
 
@@ -36,7 +37,7 @@ export function Shell() {
       <header className="site-header">
         <Link className="brand" to="/">
           <span className="brand-mark" aria-hidden="true">
-            U
+            <UleamEmblem />
           </span>
           <span>
             ULEAM <strong>Emplea</strong>

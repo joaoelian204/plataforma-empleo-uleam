@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { UleamEmblem } from "./UleamEmblem";
 
 /** Logotipo de la plataforma sobre fondo azul institucional. */
 export function BrandLink({ to = "/" }: { to?: string }) {
@@ -9,7 +10,7 @@ export function BrandLink({ to = "/" }: { to?: string }) {
       aria-label="Empleo ULEAM, ir al inicio"
     >
       <span className="brand-light-mark" aria-hidden="true">
-        U
+        <UleamEmblem />
       </span>
       <span className="brand-light-text">
         Empleo ULEAM
