@@ -17,7 +17,7 @@ import {
   TargetIcon,
   UsersIcon,
 } from "../../../shared/ui/icons";
-import { HeroCarousel, type Slide } from "./HeroCarousel";
+import { CountUp, HeroCarousel, type Slide } from "./HeroCarousel";
 
 function scrollToSection(id: string) {
   const target = document.getElementById(id);
@@ -93,15 +93,21 @@ export function LandingPage() {
           <dl className="hero-stats">
             <div>
               <dt>Vacantes abiertas</dt>
-              <dd>{open.length}</dd>
+              <dd>
+                <CountUp value={open.length} />
+              </dd>
             </div>
             <div>
               <dt>Empresas verificadas</dt>
-              <dd>{approved.length}</dd>
+              <dd>
+                <CountUp value={approved.length} />
+              </dd>
             </div>
             <div>
               <dt>Carreras vinculadas</dt>
-              <dd>{catalogs.careers.length}</dd>
+              <dd>
+                <CountUp value={catalogs.careers.length} />
+              </dd>
             </div>
             <div>
               <dt>Costo para estudiantes y graduados</dt>
@@ -156,6 +162,10 @@ export function LandingPage() {
         <ArcBackdrop />
         <span className="deco-circle" aria-hidden="true" />
         <span className="deco-arc" aria-hidden="true" />
+        <span className="deco-ring" aria-hidden="true" />
+        <span className="deco-dot deco-dot-1" aria-hidden="true" />
+        <span className="deco-dot deco-dot-2" aria-hidden="true" />
+        <span className="deco-dot deco-dot-3" aria-hidden="true" />
         <header className="public-header">
           <BrandLink />
           <nav className="public-nav" aria-label="Navegación pública">

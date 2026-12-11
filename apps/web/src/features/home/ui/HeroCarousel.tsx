@@ -1,7 +1,10 @@
 import {
+  createContext,
   useCallback,
+  useContext,
   useEffect,
   useState,
+  type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -18,6 +21,47 @@ function prefersReducedMotion() {
   return (
     typeof window !== "undefined" &&
     window.matchMedia?.("(prefers-reduced-motion: reduce)").matches
+  );
+}
+
+const SlideActive = createContext(false);
+
+/** Indica si la diapositiva que contiene al componente está visible. */
+export function useSlideActive() {
+  return useContext(SlideActive);
+}
+
+/** Número que cuenta desde 0 cada vez que su diapositiva aparece. */
+export function CountUp({
+  value,
+  duration = 1200,
+}: {
+  value: number;
+  duration?: number;
+}) {
+  const active = useSlideActive();
+  const [shown, setShown] = useState(value);
+  useEffect(() => {
+    if (!active || prefersReducedMotion()) {
+      setShown(value);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      setShown(Math.round(value * (1 - Math.pow(1 - t, 3))));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    setShown(0);
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [active, value, duration]);
+  return (
+    <>
+      <span aria-hidden="true">{shown}</span>
+      <span className="visually-hidden">{value}</span>
+    </>
   );
 }
 
@@ -63,6 +107,7 @@ export function HeroCarousel({
   return (
     <section
       className="hero-carousel"
+      style={{ "--hero-interval": `${INTERVAL}ms` } as CSSProperties}
       aria-roledescription="carrusel"
       aria-label="Presentación de la plataforma"
       onKeyDown={onKeyDown}
@@ -85,7 +130,9 @@ export function HeroCarousel({
             aria-hidden={position !== index}
             inert={position !== index}
           >
-            {slide.content}
+            <SlideActive.Provider value={position === index}>
+              {slide.content}
+            </SlideActive.Provider>
           </div>
         ))}
       </div>
@@ -111,8 +158,10 @@ export function HeroCarousel({
         {slides.map((slide, position) => (
           <button
             type="button"
-            key={slide.id}
-            className={`hero-dot ${position === index ? "is-active" : ""}`}
+            key={`${slide.id}-${position === index ? `${index}-${paused}-${hovered}` : ""}`}
+            className={`hero-dot ${position === index ? "is-active" : ""} ${
+              position === index && !paused && !hovered ? "is-running" : ""
+            }`}
             aria-label={`Ir a la diapositiva ${position + 1}: ${slide.label}`}
             aria-current={position === index ? "true" : undefined}
             onClick={() => go(position)}
