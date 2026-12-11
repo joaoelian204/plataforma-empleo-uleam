@@ -29,6 +29,7 @@ a:hover {
 h1,
 h2,
 h3 {
+  font-weight: 600;
   line-height: 1.2;
   text-wrap: balance;
   margin: 0 0 var(--space-4);
@@ -43,6 +44,12 @@ h2 {
 p {
   margin: 0 0 var(--space-4);
   max-width: 75ch;
+}
+b,
+strong,
+th,
+dt {
+  font-weight: 600;
 }
 small {
   font-size: 0.84rem;
@@ -131,7 +138,7 @@ fieldset {
 }
 legend {
   font-size: 1.2rem;
-  font-weight: 650;
+  font-weight: 600;
   padding-right: var(--space-3);
 }
 summary {

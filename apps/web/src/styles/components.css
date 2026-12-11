@@ -179,7 +179,7 @@
 .metrics dd {
   margin: 0;
   font-size: 1.7rem;
-  font-weight: 650;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 .audit-list {

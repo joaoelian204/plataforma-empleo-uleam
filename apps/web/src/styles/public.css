@@ -12,8 +12,7 @@
   --public-ink: #0f1b2d;
   --public-muted: #4a5568;
   --public-line: #d5dce6;
-  --font-display:
-    "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-display: var(--font-body);
 }
 
 .visually-hidden {
@@ -33,7 +32,7 @@
   color: #fff;
   text-decoration: none;
   font-family: var(--font-display);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 1.1rem;
   line-height: 1.1;
 }
@@ -43,7 +42,7 @@
 .brand-light small {
   display: block;
   font-size: 0.72rem;
-  font-weight: 500;
+  font-weight: 400;
   opacity: 0.92;
 }
 .brand-light-mark {
@@ -128,7 +127,7 @@
   min-height: 44px;
   padding: 0 0.6rem;
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
   border-radius: 8px;
 }
@@ -156,7 +155,7 @@
   background: #fff;
   border-color: #fff;
   color: var(--uleam-blue);
-  font-weight: 700;
+  font-weight: 600;
 }
 .button-light:hover {
   background: var(--uleam-blue-soft);
@@ -194,7 +193,7 @@
   visibility: visible;
 }
 .hero-copy {
-  width: min(760px, 100%);
+  width: min(880px, 100%);
   text-align: center;
 }
 .hero-eyebrow {
@@ -209,7 +208,7 @@
 .hero-title {
   font-family: var(--font-display);
   font-size: clamp(2rem, 4.4vw, 3.4rem);
-  font-weight: 750;
+  font-weight: 600;
   letter-spacing: -0.02em;
   margin-bottom: 1rem;
 }
@@ -273,7 +272,7 @@
   margin: 0.25rem 0 0;
   font-family: var(--font-display);
   font-size: 2.2rem;
-  font-weight: 750;
+  font-weight: 600;
   line-height: 1.1;
   order: -1;
 }
@@ -423,7 +422,7 @@
   background: var(--uleam-blue-deep);
   color: #fff;
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .hero-more:hover {
   background: #003a7e;
@@ -450,7 +449,7 @@
 .section-eyebrow {
   margin: 0 0 0.4rem;
   color: var(--uleam-blue);
-  font-weight: 700;
+  font-weight: 600;
   font-size: 0.85rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -501,7 +500,7 @@
   border-radius: 50%;
   background: var(--uleam-blue);
   color: #fff;
-  font-weight: 700;
+  font-weight: 600;
 }
 .feature-grid {
   display: grid;
@@ -677,7 +676,7 @@
 .auth-visual-copy h2 {
   font-family: var(--font-display);
   font-size: clamp(1.4rem, 2.2vw, 1.9rem);
-  font-weight: 700;
+  font-weight: 600;
   margin-bottom: 0.6rem;
   text-shadow: 0 2px 16px rgb(0 10 40 / 0.5);
 }
@@ -838,7 +837,7 @@
 .auth-heading h1 {
   font-family: var(--font-display);
   font-size: clamp(1.7rem, 2.6vw, 2.1rem);
-  font-weight: 650;
+  font-weight: 600;
   margin-bottom: 0.5rem;
 }
 .auth-heading p {
@@ -902,7 +901,7 @@
   background: transparent;
   color: var(--uleam-blue-ink);
   font-size: 0.92rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .link-button:hover {
   background: transparent;
@@ -923,7 +922,7 @@
   background: var(--uleam-blue);
   border-color: var(--uleam-blue);
   font-size: 1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 .auth-submit:hover {
   background: var(--uleam-blue-deep);
@@ -941,7 +940,7 @@
 .auth-switch a,
 .auth-terms-link {
   color: var(--uleam-blue-ink);
-  font-weight: 700;
+  font-weight: 600;
   text-decoration: none;
 }
 .auth-switch a:hover,
@@ -964,7 +963,7 @@
   border: 0;
   background: transparent;
   color: var(--public-ink);
-  font-weight: 500;
+  font-weight: 400;
 }
 .auth-demo-toggle:hover {
   background: var(--uleam-blue-soft);
