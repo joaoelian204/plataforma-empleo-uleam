@@ -34,7 +34,7 @@ export function Shell() {
         Prototipo de demostración · Usa únicamente datos ficticios
       </div>
       <header className="site-header">
-        <Link className="brand" to="/vacantes">
+        <Link className="brand" to="/">
           <span className="brand-mark" aria-hidden="true">
             U
           </span>

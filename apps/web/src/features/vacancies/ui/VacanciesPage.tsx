@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useWorkspace } from "../../../app/WorkspaceProvider";
 import { catalogs } from "../../../data/catalogs";
 import { Field } from "../../../shared/ui/Field";
@@ -7,7 +7,8 @@ import { formatMoney, formatDate } from "../../../shared/ui/format";
 
 export function VacanciesPage() {
   const { state } = useWorkspace();
-  const [search, setSearch] = useState("");
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(() => params.get("q") ?? "");
   const [city, setCity] = useState("");
   const [modality, setModality] = useState("");
   const [career, setCareer] = useState("");

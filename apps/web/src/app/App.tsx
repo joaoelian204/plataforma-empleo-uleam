@@ -12,6 +12,7 @@ import { Shell } from "./Shell";
 import { Dashboard } from "./Dashboard";
 import { PrivacyPage } from "./PrivacyPage";
 import { AccessPage } from "../features/auth/ui/AccessPage";
+import { LandingPage } from "../features/home/ui/LandingPage";
 import { ProfilePage } from "../features/candidates/ui/ProfilePage";
 import { TalentPage } from "../features/candidates/ui/TalentPage";
 import { CompanyPage } from "../features/companies/ui/CompanyPage";
@@ -26,6 +27,7 @@ import "../styles/tokens.css";
 import "../styles/base.css";
 import "../styles/layout.css";
 import "../styles/components.css";
+import "../styles/public.css";
 
 function Protected({ roles }: { roles: Role[] }) {
   const { user } = useWorkspace();
@@ -45,8 +47,8 @@ export function App() {
     <WorkspaceProvider>
       <HashRouter>
         <Routes>
+          <Route index element={<LandingPage />} />
           <Route element={<Shell />}>
-            <Route index element={<Navigate to="/vacantes" replace />} />
             <Route path="vacantes" element={<VacanciesPage />} />
             <Route path="vacantes/:id" element={<VacancyDetail />} />
             <Route path="acceso" element={<AccessPage />} />
