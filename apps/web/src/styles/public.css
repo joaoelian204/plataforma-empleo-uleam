@@ -615,32 +615,217 @@
   position: relative;
   overflow: hidden;
   color: #fff;
+  background: #021c5f;
   isolation: isolate;
+  min-height: 100svh;
 }
-.auth-visual-inner {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 2.5rem 3rem;
+.auth-photo-frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
 }
-.auth-illustration {
-  flex: 1;
+.auth-photo {
+  display: block;
   width: 100%;
-  max-height: 560px;
-  margin: 1rem 0;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  transform-origin: 50% 30%;
+}
+/* Degradado inferior para que el texto se lea sobre la foto. */
+.auth-photo-frame::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgb(2 28 95 / 0) 45%,
+    rgb(2 28 95 / 0.75) 72%,
+    #021c5f 92%
+  );
+}
+.auth-shine {
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 45%;
+  background: linear-gradient(
+    100deg,
+    transparent 0%,
+    rgb(255 236 190 / 0.16) 50%,
+    transparent 100%
+  );
+  transform: skewX(-18deg);
+  opacity: 0;
+  pointer-events: none;
+}
+.auth-waves {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 46%;
+  z-index: 1;
+  overflow: visible;
+}
+.auth-wave {
+  fill: none;
+  stroke-linecap: round;
+}
+.auth-sparkles {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.auth-sparkles span {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f6d38a;
+  box-shadow: 0 0 12px 3px rgb(246 211 138 / 0.65);
+  opacity: 0;
+}
+.auth-visual-copy {
+  position: absolute;
+  z-index: 2;
+  left: 3rem;
+  right: 3rem;
+  bottom: 2.75rem;
 }
 .auth-visual-copy h2 {
   font-family: var(--font-display);
-  font-size: 1.6rem;
-  font-weight: 650;
+  font-size: clamp(1.4rem, 2.2vw, 1.9rem);
+  font-weight: 700;
   margin-bottom: 0.6rem;
+  text-shadow: 0 2px 16px rgb(0 10 40 / 0.5);
 }
 .auth-visual-copy p {
   max-width: 44ch;
   margin: 0;
-  color: #dbe9fb;
+  color: #dbe6fb;
+}
+.auth-visual-copy h2::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 3px;
+  margin-top: 0.7rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, #f6d38a, #cf9c4d);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-photo {
+    animation:
+      auth-photo-in 1.6s cubic-bezier(0.2, 0.7, 0.2, 1) both,
+      auth-photo-drift 22s ease-in-out 1.6s infinite alternate;
+  }
+  .auth-shine {
+    animation: auth-shine 9s ease-in-out 2s infinite;
+  }
+  .auth-wave {
+    stroke-dasharray: 1100;
+    stroke-dashoffset: 1100;
+    animation: auth-wave-draw 2.4s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+  }
+  .auth-wave-2 {
+    animation-delay: 0.35s;
+  }
+  .auth-wave-3 {
+    animation-delay: 0.7s;
+  }
+  .auth-wave-fill {
+    opacity: 0;
+    animation: auth-fade 1.2s ease 0.9s forwards;
+  }
+  .auth-wave-sway {
+    animation: auth-sway 10s ease-in-out 2.4s infinite alternate;
+  }
+  .auth-sparkles span {
+    animation: auth-twinkle 5.4s ease-in-out infinite;
+  }
+  .auth-visual-copy {
+    animation: auth-rise 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) 0.6s both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .auth-sparkles span {
+    opacity: 0.6;
+  }
+}
+@keyframes auth-photo-in {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes auth-photo-drift {
+  from {
+    transform: scale(1) translateY(0);
+  }
+  to {
+    transform: scale(1.04) translateY(-1.2%);
+  }
+}
+@keyframes auth-shine {
+  0%,
+  55% {
+    left: -60%;
+    opacity: 0;
+  }
+  60% {
+    opacity: 1;
+  }
+  85%,
+  100% {
+    left: 120%;
+    opacity: 0;
+  }
+}
+@keyframes auth-wave-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes auth-fade {
+  to {
+    opacity: 1;
+  }
+}
+@keyframes auth-sway {
+  from {
+    transform: translateX(0) translateY(0);
+  }
+  to {
+    transform: translateX(-3%) translateY(2%);
+  }
+}
+@keyframes auth-twinkle {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  40% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  70% {
+    opacity: 0.2;
+    transform: scale(0.7);
+  }
+}
+@keyframes auth-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
 }
 .auth-panel {
   display: grid;
