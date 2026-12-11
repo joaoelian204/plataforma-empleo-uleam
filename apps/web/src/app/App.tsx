@@ -11,7 +11,8 @@ import { WorkspaceProvider, useWorkspace } from "./WorkspaceProvider";
 import { Shell } from "./Shell";
 import { Dashboard } from "./Dashboard";
 import { PrivacyPage } from "./PrivacyPage";
-import { AccessPage } from "../features/auth/ui/AccessPage";
+import { LoginPage } from "../features/auth/ui/LoginPage";
+import { RegisterPage } from "../features/auth/ui/RegisterPage";
 import { LandingPage } from "../features/home/ui/LandingPage";
 import { ProfilePage } from "../features/candidates/ui/ProfilePage";
 import { TalentPage } from "../features/candidates/ui/TalentPage";
@@ -48,10 +49,11 @@ export function App() {
       <HashRouter>
         <Routes>
           <Route index element={<LandingPage />} />
+          <Route path="acceso" element={<LoginPage />} />
+          <Route path="registro" element={<RegisterPage />} />
           <Route element={<Shell />}>
             <Route path="vacantes" element={<VacanciesPage />} />
             <Route path="vacantes/:id" element={<VacancyDetail />} />
-            <Route path="acceso" element={<AccessPage />} />
             <Route path="privacidad" element={<PrivacyPage />} />
             <Route
               element={<Protected roles={["candidate", "company", "admin"]} />}

@@ -31,7 +31,9 @@ test("una cuenta creada en un navegador se lleva a otro con la copia de datos", 
   await other
     .getByRole("textbox", { name: "Contraseña", exact: true })
     .fill(demoConfig.password);
-  await other.getByRole("button", { name: "Entrar", exact: true }).click();
+  await other
+    .getByRole("button", { name: "Iniciar sesión", exact: true })
+    .click();
   await expect(other.getByRole("heading", { name: /Hola,/ })).toBeVisible();
   await otherDevice.close();
 });

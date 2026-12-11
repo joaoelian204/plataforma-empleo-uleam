@@ -54,7 +54,9 @@ test("empresa nueva, aprobación, vacante, postulación y selección hasta contr
   await page
     .getByRole("textbox", { name: "Contraseña", exact: true })
     .fill("Demostracion!2026");
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Iniciar sesión", exact: true })
+    .click();
   await page.getByRole("link", { name: "Crear vacante", exact: true }).click();
   await page
     .getByLabel("Título del cargo")
@@ -107,7 +109,9 @@ test("empresa nueva, aprobación, vacante, postulación y selección hasta contr
   await page
     .getByRole("textbox", { name: "Contraseña", exact: true })
     .fill("Demostracion!2026");
-  await page.getByRole("button", { name: "Entrar", exact: true }).click();
+  await page
+    .getByRole("button", { name: "Iniciar sesión", exact: true })
+    .click();
   await page.getByRole("link", { name: "Selección de talento" }).click();
   for (const status of [
     "in_review",
