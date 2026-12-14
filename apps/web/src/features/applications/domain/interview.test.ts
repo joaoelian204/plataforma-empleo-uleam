@@ -84,6 +84,8 @@ describe("interview domain", () => {
       title: "Analista, Senior",
       company: "Acme",
       interview,
+      uid: "app-123",
+      now: "2027-01-10T13:05:09.000Z",
     });
     expect(ics).toContain("BEGIN:VCALENDAR\r\n");
     expect(ics).toContain("BEGIN:VEVENT");
@@ -93,4 +95,46 @@ describe("interview domain", () => {
     expect(ics).toContain("LOCATION:Aula 1\\, Edificio\\; Norte");
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
   });
+
+  it("stamps the event in UTC from now and uses a unique uid", () => {
+    const ics = interviewIcs({
+      title: "Analista",
+      company: "Acme",
+      interview: { ...baseInterview, at: "2027-01-15T10:30" },
+      uid: "app-123",
+      now: "2027-01-10T13:05:09.000Z",
+    });
+    expect(ics).toMatch(/\r\nDTSTAMP:\d{8}T\d{6}Z\r\n/);
+    expect(ics).toContain("DTSTAMP:20270110T130509Z\r\n");
+    expect(ics).toMatch(/\r\nUID:[^\r]*app-123[^\r]*\r\n/);
+  });
+
+  it("folds lines longer than 75 octets", () => {
+    const location = `Edificio Central de Postgrado, Avenida Circunvalación, ${"Sala ñandú ".repeat(8)}`;
+    const ics = interviewIcs({
+      title: "Analista",
+      company: "Acme",
+      interview: { ...baseInterview, location },
+      uid: "app-123",
+      now: "2027-01-10T13:05:09.000Z",
+    });
+    const lines = ics.split("\r\n");
+    const encoder = new TextEncoder();
+    for (const line of lines)
+      expect(encoder.encode(line).length).toBeLessThanOrEqual(75);
+    const unfolded = ics.replace(/\r\n /g, "");
+    expect(unfolded).toContain(`LOCATION:${location.replace(/,/g, "\\,")}\r\n`);
+    expect(lines.some((line) => line.startsWith(" "))).toBe(true);
+  });
 });
+
+const baseInterview: Interview = {
+  mode: "in_person",
+  at: "2027-01-15T10:30",
+  location: "Aula 1",
+  message: "",
+  status: "pending",
+  proposal: null,
+  reason: "",
+  log: [],
+};

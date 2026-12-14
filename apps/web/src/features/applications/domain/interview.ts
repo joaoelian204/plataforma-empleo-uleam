@@ -68,10 +68,40 @@ function icsLocal(value: string, addMinutes = 0): string {
   );
 }
 
+/** Marca ISO -> "20270110T130509Z" (UTC). */
+function icsUtc(value: string): string {
+  return new Date(value).toISOString().replace(/[-:]/g, "").slice(0, 15) + "Z";
+}
+
+/** Pliega líneas de más de 75 octetos (RFC 5545 §3.1) sin partir caracteres UTF-8. */
+function foldLine(line: string): string {
+  const encoder = new TextEncoder();
+  const parts: string[] = [];
+  let current = "";
+  let size = 0;
+  for (const char of line) {
+    const bytes = encoder.encode(char).length;
+    const limit = parts.length ? 74 : 75;
+    if (size + bytes > limit) {
+      parts.push(current);
+      current = "";
+      size = 0;
+    }
+    current += char;
+    size += bytes;
+  }
+  parts.push(current);
+  return parts.join("\r\n ");
+}
+
 export function interviewIcs(input: {
   title: string;
   company: string;
   interview: Interview;
+  /** Identificador estable del evento (id de la postulación). */
+  uid: string;
+  /** Marca ISO del momento de generación. */
+  now: string;
 }): string {
   const { interview } = input;
   const lines = [
@@ -79,8 +109,8 @@ export function interviewIcs(input: {
     "VERSION:2.0",
     "PRODID:-//ULEAM//Plataforma de Empleo//ES",
     "BEGIN:VEVENT",
-    `UID:${icsLocal(interview.at)}-${escapeText(input.company).replace(/\s+/g, "")}@uleam.test`,
-    `DTSTAMP:${icsLocal(interview.at)}`,
+    `UID:${escapeText(input.uid)}@uleam.test`,
+    `DTSTAMP:${icsUtc(input.now)}`,
     `DTSTART:${icsLocal(interview.at)}`,
     `DTEND:${icsLocal(interview.at, 60)}`,
     `SUMMARY:${escapeText(`Entrevista: ${input.title} - ${input.company}`)}`,
@@ -88,5 +118,5 @@ export function interviewIcs(input: {
     "END:VEVENT",
     "END:VCALENDAR",
   ];
-  return lines.join("\r\n") + "\r\n";
+  return lines.map(foldLine).join("\r\n") + "\r\n";
 }
