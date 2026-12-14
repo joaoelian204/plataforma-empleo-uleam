@@ -1,5 +1,6 @@
 import { z } from "zod";
 import type { FieldErrors } from "../../../shared/domain/validation";
+import type { ApplicationStatus } from "./application";
 
 export const interviewStatus = z.enum([
   "pending",
@@ -29,6 +30,22 @@ export const interviewStatusLabels: Record<InterviewStatus, string> = {
   reschedule_requested: "Reprogramación solicitada",
   cancelled: "Cancelada",
 };
+
+/**
+ * Estado a mostrar: una entrevista no cancelada de una postulación ya
+ * rechazada o retirada deja de estar vigente.
+ */
+export function interviewDisplayStatus(
+  applicationStatus: ApplicationStatus,
+  interview: Interview,
+): { label: string; closed: boolean } {
+  if (
+    (applicationStatus === "rejected" || applicationStatus === "withdrawn") &&
+    interview.status !== "cancelled"
+  )
+    return { label: "Proceso finalizado", closed: true };
+  return { label: interviewStatusLabels[interview.status], closed: false };
+}
 
 export function validateInterviewSlot(
   input: { mode: Interview["mode"]; at: string; location: string },

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applicationSchema } from "./application";
 import {
+  interviewDisplayStatus,
   interviewIcs,
   interviewStatusLabels,
   validateInterviewSlot,
@@ -143,7 +144,28 @@ const baseInterview: Interview = {
   log: [],
 };
 
-describe("interview ics", () => {
+describe("interviewDisplayStatus", () => {
+  it("shows the normal label while the process is open", () => {
+    expect(interviewDisplayStatus("interview", baseInterview)).toEqual({
+      label: "Pendiente de respuesta",
+      closed: false,
+    });
+  });
+
+  it("closes a stale interview once the application is rejected or withdrawn", () => {
+    for (const status of ["rejected", "withdrawn"] as const)
+      expect(interviewDisplayStatus(status, baseInterview)).toEqual({
+        label: "Proceso finalizado",
+        closed: true,
+      });
+  });
+
+  it("keeps a cancelled interview as cancelled", () => {
+    expect(
+      interviewDisplayStatus("rejected", { ...baseInterview, status: "cancelled" }),
+    ).toEqual({ label: "Cancelada", closed: false });
+  });
+
   it("adds DESCRIPTION and SEQUENCE to the calendar event", () => {
     const ics = interviewIcs({
       title: "Analista",

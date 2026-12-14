@@ -3,12 +3,12 @@ import { Status } from "../../../shared/ui/Status";
 import { formatDate, formatDateTime } from "../../../shared/ui/format";
 import { matchSkills } from "../../matching/domain/match";
 import type { Application } from "../domain/application";
-import { interviewStatusLabels } from "../domain/interview";
+import { interviewDisplayStatus } from "../domain/interview";
 
 function interviewCell(application: Application) {
   const { interview } = application;
   if (interview) {
-    return `${formatDateTime(interview.at)} · ${interviewStatusLabels[interview.status]}`;
+    return `${formatDateTime(interview.at)} · ${interviewDisplayStatus(application.status, interview).label}`;
   }
   return application.interviewAt
     ? formatDateTime(application.interviewAt)

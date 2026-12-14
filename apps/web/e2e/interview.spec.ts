@@ -122,4 +122,13 @@ test("empresa invita, candidato propone otro horario y la empresa lo acepta", as
   await interviewPanel(page).screenshot({
     path: testInfo.outputPath("entrevista-candidato-movil.png"),
   });
+
+  await page.setViewportSize({ width: 1280, height: 800 });
+  page.once("dialog", (dialog) => void dialog.accept());
+  await page.getByRole("button", { name: "Retirar postulación" }).click();
+  await expect(interviewPanel(page)).toContainText("Proceso finalizado");
+  await expect(interviewPanel(page)).not.toContainText("Confirmada");
+  await expect(
+    page.getByRole("button", { name: "Añadir a mi calendario" }),
+  ).toHaveCount(0);
 });

@@ -7,8 +7,8 @@ import { formatDateTime } from "../../../shared/ui/format";
 import { useEditor } from "../../../shared/ui/useEditor";
 import type { Application } from "../domain/application";
 import {
+  interviewDisplayStatus,
   interviewIcs,
-  interviewStatusLabels,
   type Interview,
 } from "../domain/interview";
 
@@ -79,6 +79,7 @@ export function InterviewPanel({
   });
   if (!interview) return null;
   const active = application.status === "interview";
+  const display = interviewDisplayStatus(application.status, interview);
   const vacancy = state.vacancies.find(
     (item) => item.id === application.vacancyId,
   );
@@ -134,7 +135,7 @@ export function InterviewPanel({
       <div className="row-heading">
         <h3 id={headingId}>Entrevista</h3>
         <span className={`status interview-status-${interview.status}`}>
-          {interviewStatusLabels[interview.status]}
+          {display.label}
         </span>
       </div>
       <dl className="interview-facts">
@@ -250,7 +251,7 @@ export function InterviewPanel({
             </button>
           </>
         )}
-        {interview.status !== "cancelled" && (
+        {!display.closed && interview.status !== "cancelled" && (
           <button className="secondary" onClick={downloadCalendar}>
             Añadir a mi calendario
           </button>
