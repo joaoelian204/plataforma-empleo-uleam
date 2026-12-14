@@ -115,6 +115,7 @@ export function applicationService(runtime: Runtime) {
             note: "",
             coverLetter: letter,
             rating: null,
+            interview: null,
             interviewAt: "",
             interviewPlace: "",
             startDate: "",
