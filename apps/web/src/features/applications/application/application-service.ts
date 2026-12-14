@@ -22,6 +22,7 @@ export interface AdvanceDetails {
 }
 
 const closedInterview = "Esta entrevista ya no admite cambios.";
+const pastDate = "Selecciona una fecha y hora futuras.";
 
 /** Postulación y vacante gestionables por la empresa aprobada del actor. */
 function companyApplication(state: Workspace, actor: string, id: string) {
@@ -283,6 +284,8 @@ export function applicationService(runtime: Runtime) {
           )
             throw new Error(closedInterview);
           if (response.action === "accept") {
+            if (Date.parse(interview.at) <= Date.parse(runtime.now()))
+              throw new FieldValidationError({ at: pastDate });
             interview.status = "confirmed";
             interview.log.push({
               at: runtime.now(),
@@ -340,6 +343,8 @@ export function applicationService(runtime: Runtime) {
           if (command.action === "accept_proposal") {
             if (interview.status !== "reschedule_requested" || !interview.proposal)
               throw new Error(closedInterview);
+            if (Date.parse(interview.proposal.at) <= Date.parse(now))
+              throw new FieldValidationError({ at: pastDate });
             interview.at = interview.proposal.at;
             interview.status = "confirmed";
             interview.proposal = null;

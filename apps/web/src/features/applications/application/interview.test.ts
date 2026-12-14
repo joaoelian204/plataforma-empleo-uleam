@@ -217,4 +217,45 @@ describe("agenda de entrevistas", () => {
     expect(interview.at).toBe("2026-12-23T11:00");
     expect(interview.log.at(-1)?.text).toBe("Entrevista reprogramada");
   });
+
+  it("rechaza aceptar una propuesta cuya fecha ya pasó", async () => {
+    const { runtime, service, id } = await setup();
+    service.advance("company-demo", id, "interview", details);
+    service.respondInterview("candidate-demo", id, {
+      action: "propose",
+      at: "2026-12-22T10:00",
+      note: "",
+    });
+    const state = runtime.repository.read();
+    state.applications[0].interview!.proposal!.at = "2026-12-01T10:00";
+    runtime.repository.write(state);
+    try {
+      service.manageInterview("company-demo", id, { action: "accept_proposal" });
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(FieldValidationError);
+      expect((error as FieldValidationError).errors.at).toBe(
+        "Selecciona una fecha y hora futuras.",
+      );
+    }
+    expect(read(runtime).interview?.status).toBe("reschedule_requested");
+  });
+
+  it("rechaza confirmar una entrevista pendiente cuya fecha ya pasó", async () => {
+    const { runtime, service, id } = await setup();
+    service.advance("company-demo", id, "interview", details);
+    const state = runtime.repository.read();
+    state.applications[0].interview!.at = "2026-12-01T10:00";
+    runtime.repository.write(state);
+    try {
+      service.respondInterview("candidate-demo", id, { action: "accept" });
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(FieldValidationError);
+      expect((error as FieldValidationError).errors.at).toBe(
+        "Selecciona una fecha y hora futuras.",
+      );
+    }
+    expect(read(runtime).interview?.status).toBe("pending");
+  });
 });
