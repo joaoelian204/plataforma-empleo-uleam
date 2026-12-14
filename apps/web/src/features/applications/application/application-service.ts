@@ -333,7 +333,7 @@ export function applicationService(runtime: Runtime) {
           if (
             application.status !== "interview" ||
             !interview ||
-            interview.status === "cancelled"
+            (interview.status === "cancelled" && command.action !== "reschedule")
           )
             throw new Error(closedInterview);
           const now = runtime.now();
@@ -361,6 +361,7 @@ export function applicationService(runtime: Runtime) {
             interview.message = command.message.trim();
             interview.status = "pending";
             interview.proposal = null;
+            interview.reason = "";
             interview.log.push({ at: now, text: "Entrevista reprogramada" });
             application.interviewAt = command.at;
             application.interviewPlace = location;

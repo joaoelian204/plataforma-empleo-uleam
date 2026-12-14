@@ -214,7 +214,7 @@ export function InterviewPanel({
             </button>
           </>
         )}
-        {active && role === "company" && interview.status !== "cancelled" && (
+        {active && role === "company" && (
           <>
             {interview.status === "reschedule_requested" && (
               <button
@@ -242,13 +242,15 @@ export function InterviewPanel({
             >
               Reprogramar
             </button>
-            <button
-              className="text-button"
-              aria-expanded={open === "cancel"}
-              onClick={() => toggle("cancel")}
-            >
-              Cancelar entrevista
-            </button>
+            {interview.status !== "cancelled" && (
+              <button
+                className="text-button"
+                aria-expanded={open === "cancel"}
+                onClick={() => toggle("cancel")}
+              >
+                Cancelar entrevista
+              </button>
+            )}
           </>
         )}
         {!display.closed && interview.status !== "cancelled" && (

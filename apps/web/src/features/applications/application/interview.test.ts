@@ -183,4 +183,38 @@ describe("agenda de entrevistas", () => {
       }),
     ).toThrow("Esta entrevista ya no admite cambios.");
   });
+
+  it("permite reprogramar una entrevista cancelada y mantiene cerrado lo demás", async () => {
+    const { runtime, service, id } = await setup();
+    service.advance("company-demo", id, "interview", details);
+    service.manageInterview("company-demo", id, {
+      action: "cancel",
+      reason: "Cambio de planes",
+    });
+    expect(() =>
+      service.respondInterview("candidate-demo", id, { action: "accept" }),
+    ).toThrow("Esta entrevista ya no admite cambios.");
+    expect(() =>
+      service.manageInterview("company-demo", id, { action: "accept_proposal" }),
+    ).toThrow("Esta entrevista ya no admite cambios.");
+    expect(() =>
+      service.manageInterview("company-demo", id, {
+        action: "cancel",
+        reason: "Otra vez",
+      }),
+    ).toThrow("Esta entrevista ya no admite cambios.");
+    service.manageInterview("company-demo", id, {
+      action: "reschedule",
+      mode: "in_person",
+      at: "2026-12-23T11:00",
+      location: "Oficina central, Manta",
+      message: "",
+    });
+    const interview = read(runtime).interview!;
+    expect(interview.status).toBe("pending");
+    expect(interview.reason).toBe("");
+    expect(interview.proposal).toBeNull();
+    expect(interview.at).toBe("2026-12-23T11:00");
+    expect(interview.log.at(-1)?.text).toBe("Entrevista reprogramada");
+  });
 });
