@@ -142,3 +142,36 @@ const baseInterview: Interview = {
   reason: "",
   log: [],
 };
+
+describe("interview ics", () => {
+  it("adds DESCRIPTION and SEQUENCE to the calendar event", () => {
+    const ics = interviewIcs({
+      title: "Analista",
+      company: "Acme",
+      interview: {
+        ...baseInterview,
+        message: "Trae tu cédula, y CV",
+        log: [
+          { at: "2027-01-01T00:00:00.000Z", text: "a" },
+          { at: "2027-01-02T00:00:00.000Z", text: "b" },
+        ],
+      },
+      uid: "app-123",
+      now: "2027-01-10T13:05:09.000Z",
+    });
+    expect(ics).toContain("DESCRIPTION:Trae tu cédula\\, y CV\r\n");
+    expect(ics).toContain("SEQUENCE:2\r\n");
+  });
+
+  it("omits DESCRIPTION when the message is empty", () => {
+    const ics = interviewIcs({
+      title: "Analista",
+      company: "Acme",
+      interview: baseInterview,
+      uid: "app-123",
+      now: "2027-01-10T13:05:09.000Z",
+    });
+    expect(ics).not.toContain("DESCRIPTION");
+    expect(ics).toContain("SEQUENCE:0\r\n");
+  });
+});

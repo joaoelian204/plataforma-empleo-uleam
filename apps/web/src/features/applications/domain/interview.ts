@@ -115,6 +115,10 @@ export function interviewIcs(input: {
     `DTEND:${icsLocal(interview.at, 60)}`,
     `SUMMARY:${escapeText(`Entrevista: ${input.title} - ${input.company}`)}`,
     `LOCATION:${escapeText(interview.location)}`,
+    ...(interview.message.trim()
+      ? [`DESCRIPTION:${escapeText(interview.message.trim())}`]
+      : []),
+    `SEQUENCE:${interview.log.length}`,
     "END:VEVENT",
     "END:VCALENDAR",
   ];
