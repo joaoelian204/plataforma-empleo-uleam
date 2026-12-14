@@ -59,12 +59,14 @@ export function ApplicantsTable({
             const vacancy = state.vacancies.find(
               (item) => item.id === application.vacancyId,
             );
+            const candidateName = candidate?.name ?? "Candidato no disponible";
+            const vacancyTitle = vacancy?.title ?? "Vacante no disponible";
             const match =
               profile && vacancy ? matchSkills(profile, vacancy.skills) : null;
             return (
               <tr key={application.id}>
-                <th scope="row">{candidate?.name}</th>
-                <td>{vacancy?.title}</td>
+                <th scope="row">{candidateName}</th>
+                <td>{vacancyTitle}</td>
                 <td>
                   <Status value={application.status} />
                 </td>
@@ -81,7 +83,7 @@ export function ApplicantsTable({
                     Ver ficha
                     <span className="visually-hidden">
                       {" "}
-                      de {candidate?.name}
+                      de {candidateName}
                     </span>
                   </button>
                 </td>
