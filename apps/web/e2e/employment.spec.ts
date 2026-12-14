@@ -126,7 +126,9 @@ test("empresa nueva, aprobación, vacante, postulación y selección hasta contr
       await page
         .getByLabel("Fecha y hora de entrevista")
         .fill(future.toISOString().slice(0, 16));
-      await page.getByLabel("Lugar o enlace").fill("Sala de demostración");
+      await page
+        .getByRole("textbox", { name: "Lugar", exact: true })
+        .fill("Sala de demostración");
     }
     if (status === "hired")
       await page

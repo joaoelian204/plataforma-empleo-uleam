@@ -5,6 +5,7 @@ import { formatDate, formatDateTime } from "../../../shared/ui/format";
 import { useEditor } from "../../../shared/ui/useEditor";
 import { Feedback } from "../../../shared/ui/Feedback";
 import { ReviewRequestForm } from "./HumanReview";
+import { InterviewPanel } from "./InterviewPanel";
 
 export function CandidateApplications() {
   const { state, user, runtime } = useWorkspace();
@@ -37,11 +38,15 @@ export function CandidateApplications() {
               <p>Motivo informado: {application.rejectionReason}</p>
             )}
             {application.note && <p>Mensaje del proceso: {application.note}</p>}
-            {application.interviewAt && (
-              <p>
-                Entrevista: {formatDateTime(application.interviewAt)} ·{" "}
-                {application.interviewPlace}
-              </p>
+            {application.interview ? (
+              <InterviewPanel application={application} role="candidate" />
+            ) : (
+              application.interviewAt && (
+                <p>
+                  Entrevista: {formatDateTime(application.interviewAt)} ·{" "}
+                  {application.interviewPlace}
+                </p>
+              )
             )}
             <details>
               <summary>Historial del proceso</summary>

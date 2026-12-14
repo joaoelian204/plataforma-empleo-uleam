@@ -54,7 +54,11 @@ describe("interview domain", () => {
   it("accepts a valid future slot", () => {
     expect(
       validateInterviewSlot(
-        { mode: "virtual", at: "2027-02-01T10:00", location: "https://meet.test/abc" },
+        {
+          mode: "virtual",
+          at: "2027-02-01T10:00",
+          location: "https://meet.test/abc",
+        },
         now,
       ),
     ).toEqual({});
