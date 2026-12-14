@@ -7,6 +7,7 @@ import { Feedback } from "../../../shared/ui/Feedback";
 import { Field } from "../../../shared/ui/Field";
 import type { Application, ApplicationStatus } from "../domain/application";
 import { ReviewRequestForm } from "./HumanReview";
+import { InterviewPanel } from "./InterviewPanel";
 
 const stages: ApplicationStatus[] = [
   "submitted",

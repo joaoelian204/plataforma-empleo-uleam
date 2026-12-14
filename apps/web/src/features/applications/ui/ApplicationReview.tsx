@@ -9,6 +9,13 @@ import { useEditor } from "../../../shared/ui/useEditor";
 import { matchSkills } from "../../matching/domain/match";
 import { CandidateSummary } from "../../candidates/ui/CandidateSummary";
 import { ReviewAnswerForm } from "./HumanReview";
+import type { Interview } from "../domain/interview";
+import {
+  InterviewModeChoice,
+  InterviewPanel,
+  locationHint,
+  locationLabel,
+} from "./InterviewPanel";
 
 export function ApplicationReview({
   application,
@@ -22,6 +29,8 @@ export function ApplicationReview({
     reason: "",
     interviewAt: "",
     interviewPlace: "",
+    interviewMode: "in_person" as Interview["mode"],
+    interviewMessage: "",
     startDate: "",
   });
   const ratingEditor = useEditor({ rating: String(application.rating ?? "") });
@@ -107,6 +116,9 @@ export function ApplicationReview({
       {application.rejectionReason && (
         <p>Motivo de descarte: {application.rejectionReason}</p>
       )}
+      {application.interview && (
+        <InterviewPanel application={application} role="company" />
+      )}
       <ReviewAnswerForm application={application} />
       {allowed.length > 0 && (
         <form
@@ -175,12 +187,26 @@ export function ApplicationReview({
                   onChange={(v) => editor.set("interviewAt", String(v))}
                   errors={editor.errors}
                 />
+                <InterviewModeChoice
+                  value={editor.value.interviewMode}
+                  onChange={(mode) => editor.set("interviewMode", mode)}
+                />
                 <Field
                   name="interviewPlace"
-                  label="Lugar o enlace de entrevista"
+                  label={locationLabel(editor.value.interviewMode)}
+                  hint={locationHint(editor.value.interviewMode)}
                   required
                   value={editor.value.interviewPlace}
                   onChange={(v) => editor.set("interviewPlace", String(v))}
+                  errors={editor.errors}
+                />
+                <Field
+                  name="interviewMessage"
+                  label="Mensaje de la invitación"
+                  type="textarea"
+                  hint="Opcional. Indicaciones para el candidato, hasta 500 caracteres."
+                  value={editor.value.interviewMessage}
+                  onChange={(v) => editor.set("interviewMessage", String(v))}
                   errors={editor.errors}
                 />
               </>

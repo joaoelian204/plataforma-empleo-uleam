@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { date } from "../../../shared/domain/validation";
+import { interviewSchema } from "./interview";
 
 export const applicationStatus = z.enum([
   "submitted",
@@ -25,6 +26,8 @@ export const applicationSchema = z.object({
   coverLetter: z.string().default(""),
   /** Calificación interna del reclutador de 1 a 5 (A.7); null si no se calificó. */
   rating: z.number().int().min(1).max(5).nullable().default(null),
+  /** Entrevista estructurada (propuesta, respuesta del candidato); null si no hay. */
+  interview: interviewSchema.nullable().default(null),
   interviewAt: z.string(),
   interviewPlace: z.string(),
   interviewResponse: z

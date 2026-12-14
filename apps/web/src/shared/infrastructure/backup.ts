@@ -1,15 +1,22 @@
 import { workspaceSchema, type Workspace } from "../domain/workspace";
 
-/** Descarga un texto como archivo JSON en el navegador. */
-export function downloadJson(content: string, fileName: string): void {
-  const url = URL.createObjectURL(
-    new Blob([content], { type: "application/json" }),
-  );
+/** Descarga un texto como archivo en el navegador. */
+export function downloadText(
+  content: string,
+  fileName: string,
+  type: string,
+): void {
+  const url = URL.createObjectURL(new Blob([content], { type }));
   const link = document.createElement("a");
   link.href = url;
   link.download = fileName;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+/** Descarga un texto como archivo JSON en el navegador. */
+export function downloadJson(content: string, fileName: string): void {
+  downloadText(content, fileName, "application/json");
 }
 
 /** Valida una copia exportada antes de restaurarla en otro navegador o equipo. */

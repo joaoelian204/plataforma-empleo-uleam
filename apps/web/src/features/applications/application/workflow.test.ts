@@ -65,6 +65,8 @@ describe("flujo de empleo y permisos", () => {
         reason: "",
         interviewAt: "",
         interviewPlace: "",
+        interviewMode: "in_person" as const,
+        interviewMessage: "",
         startDate: "",
       }),
     ).toThrow("avance permitido");
@@ -83,6 +85,8 @@ describe("flujo de empleo y permisos", () => {
       reason: "",
       interviewAt: "2026-12-10T14:00:00Z",
       interviewPlace: "Sala de demostración",
+      interviewMode: "in_person" as const,
+      interviewMessage: "",
       startDate: "2026-12-15",
     };
     for (const status of [
@@ -254,6 +258,8 @@ describe("flujo de empleo y permisos", () => {
       reason: "",
       interviewAt: "",
       interviewPlace: "",
+      interviewMode: "in_person" as const,
+      interviewMessage: "",
       startDate: "",
     };
     expect(() =>

@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CompanyHome } from "../features/companies/ui/CompanyHome";
 import { useWorkspace } from "./WorkspaceProvider";
 import { CandidateArea } from "../features/candidates/ui/CandidateArea";
 
