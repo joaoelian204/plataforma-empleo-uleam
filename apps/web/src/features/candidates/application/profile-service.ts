@@ -4,9 +4,12 @@ import { transact } from "../../../shared/application/transaction";
 import { FieldValidationError } from "../../../shared/domain/validation";
 import { profileSchema } from "../domain/profile";
 
-const profileInputSchema = profileSchema
-  .innerType()
-  .omit({ userId: true, consentVersion: true, updatedAt: true });
+const profileInputSchema = profileSchema.innerType().omit({
+  userId: true,
+  consentVersion: true,
+  updatedAt: true,
+  privacyAcceptedAt: true,
+});
 
 export function profileService(runtime: Runtime) {
   return {
@@ -28,6 +31,13 @@ export function profileService(runtime: Runtime) {
         "Perfil actualizado",
         actor,
         (state) => {
+          const previous = state.profiles.find((item) => item.userId === actor);
+          profile.privacyAcceptedAt = profile.privacy
+            ? previous?.privacy &&
+              previous.consentVersion === demoConfig.consentVersion
+              ? previous.privacyAcceptedAt
+              : runtime.now()
+            : "";
           if (
             state.profiles.some(
               (item) => item.cedula === profile.cedula && item.userId !== actor,
@@ -40,6 +50,33 @@ export function profileService(runtime: Runtime) {
             ...state.profiles.filter((item) => item.userId !== actor),
             profile,
           ];
+          return profile;
+        },
+      );
+    },
+    setVacancyPreference(
+      actor: string,
+      vacancyId: string,
+      preference: "saved" | "hidden",
+      enabled: boolean,
+    ) {
+      return transact(
+        runtime,
+        actor,
+        ["candidate"],
+        preference === "saved" ? "Vacante guardada" : "Vacante ocultada",
+        vacancyId,
+        (state) => {
+          const profile = state.profiles.find((item) => item.userId === actor);
+          const vacancy = state.vacancies.find((item) => item.id === vacancyId);
+          if (!profile || !vacancy)
+            throw new Error("No se encontró el perfil o la vacante.");
+          const field =
+            preference === "saved" ? "savedVacancyIds" : "hiddenVacancyIds";
+          profile[field] = enabled
+            ? [...new Set([...profile[field], vacancyId])]
+            : profile[field].filter((id) => id !== vacancyId);
+          return profile;
         },
       );
     },

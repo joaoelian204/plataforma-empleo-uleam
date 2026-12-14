@@ -132,6 +132,27 @@ main {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-3);
 }
+.candidate-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.candidate-section {
+  margin-block: var(--space-7);
+}
+.saved-vacancies {
+  padding-left: 0;
+  list-style: none;
+}
+.saved-vacancies li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  padding-block: var(--space-3);
+}
 .narrow {
   max-width: 780px;
   margin-inline: auto;
@@ -179,6 +200,9 @@ footer {
   }
   .with-sidebar {
     display: block;
+  }
+  .candidate-overview {
+    grid-template-columns: 1fr;
   }
   .sidebar {
     padding: var(--space-3) var(--space-4) 0;

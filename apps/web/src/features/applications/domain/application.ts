@@ -27,6 +27,11 @@ export const applicationSchema = z.object({
   rating: z.number().int().min(1).max(5).nullable().default(null),
   interviewAt: z.string(),
   interviewPlace: z.string(),
+  interviewResponse: z
+    .enum(["pending", "accepted", "proposed", "declined"])
+    .default("pending"),
+  proposedInterviewAt: z.string().default(""),
+  interviewResponseReason: z.string().default(""),
   startDate: z.union([date, z.literal("")]),
   confirmed: z.boolean(),
   rejectionReason: z.string().default(""),

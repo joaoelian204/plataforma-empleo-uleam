@@ -1,6 +1,10 @@
 import type { z } from "zod";
 
-export function loadDraft<T>(key: string, schema: z.ZodType<T>, initial: T): T {
+export function loadDraft<TOutput, TInput>(
+  key: string,
+  schema: z.ZodType<TOutput, z.ZodTypeDef, TInput>,
+  initial: TOutput,
+): TOutput {
   try {
     const stored = localStorage.getItem(`uleam-emplea.draft.${key}`);
     if (!stored) return initial;

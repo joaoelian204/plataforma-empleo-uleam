@@ -13,6 +13,15 @@ import {
 export const skillSchema = z.object({
   name: z.enum(catalogs.skills),
   level: z.enum(catalogs.levels),
+  category: z.enum(["Técnica", "Transversal"]).default("Técnica"),
+  evidenceType: z
+    .enum(["Proyecto", "Experiencia", "Certificación", "Formación"])
+    .default("Proyecto"),
+  evidence: z
+    .string()
+    .max(200, "Usa como máximo 200 caracteres.")
+    .refine((value) => !/[<>]/.test(value), "Escribe texto sin etiquetas HTML.")
+    .default(""),
 });
 export const languageSchema = z.object({
   name: z.enum(catalogs.languages),
@@ -65,7 +74,8 @@ export const profileSchema = z
       .array(languageSchema)
       .max(catalogs.languages.length)
       .refine(
-        (items) => new Set(items.map((item) => item.name)).size === items.length,
+        (items) =>
+          new Set(items.map((item) => item.name)).size === items.length,
         "Cada idioma puede registrarse una sola vez.",
       )
       .default([]),
@@ -76,9 +86,13 @@ export const profileSchema = z
     experience: z.array(experienceSchema).max(10),
     noExperience: z.boolean(),
     certificates: z.array(fileSchema).max(5),
+    preferredModalities: z.array(z.enum(catalogs.modalities)).default([]),
+    savedVacancyIds: z.array(z.string()).default([]),
+    hiddenVacancyIds: z.array(z.string()).default([]),
     visible: z.boolean(),
     matchingConsent: z.boolean(),
     privacy: consent,
+    privacyAcceptedAt: z.string().default(""),
     consentVersion: z.string(),
     updatedAt: z.string(),
   })
@@ -86,9 +100,9 @@ export const profileSchema = z
     path: ["experience"],
     message: "Agrega una experiencia o marca «Sin experiencia».",
   });
-export type CandidateProfile = z.infer<typeof profileSchema>;
-export type Skill = z.infer<typeof skillSchema>;
-export type Language = z.infer<typeof languageSchema>;
+export type CandidateProfile = z.output<typeof profileSchema>;
+export type Skill = z.output<typeof skillSchema>;
+export type Language = z.output<typeof languageSchema>;
 
 export function isAdult(birthDate: string, today: string): boolean {
   const birthday = new Date(birthDate + "T00:00:00Z");

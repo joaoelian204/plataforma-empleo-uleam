@@ -26,7 +26,11 @@ export function createCv(user: User, profile: CandidateProfile): jsPDF {
   line(`${profile.career} · ${profile.academicState}`, 13);
   line(profile.summary);
   line("Competencias", 14);
-  profile.skills.forEach((skill) => line(`${skill.name}: ${skill.level}`));
+  profile.skills.forEach((skill) => {
+    line(`${skill.name}: ${skill.level} · ${skill.category}`);
+    if (skill.evidence)
+      line(`Evidencia (${skill.evidenceType}): ${skill.evidence}`);
+  });
   if (profile.languages.length) {
     line("Idiomas", 14);
     profile.languages.forEach((item) => line(`${item.name}: ${item.level}`));
@@ -50,5 +54,10 @@ export function createCv(user: User, profile: CandidateProfile): jsPDF {
     line("Certificados", 14);
     profile.certificates.forEach((file) => line(file.name));
   }
+  if (profile.privacyAcceptedAt)
+    line(
+      `Consentimiento LOPDP: versión ${profile.consentVersion} · ${formatDate(profile.privacyAcceptedAt)}`,
+      9,
+    );
   return document;
 }

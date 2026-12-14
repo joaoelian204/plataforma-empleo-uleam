@@ -89,6 +89,28 @@ test("búsqueda, postulación única, persistencia y separación por roles", asy
   ).toBeVisible();
 });
 
+test("mi área presenta sugerencias explicables y se adapta a 360 px", async ({
+  page,
+}) => {
+  await login(page, "Candidato");
+  await expect(page.getByRole("heading", { name: "Mi área" })).toBeVisible();
+  await expect(
+    page.getByText(/70 % competencias, 20 % carrera y 10 % ubicación/),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Ofertas sugeridas" }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Quién vio mi perfil" }),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 360, height: 800 });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  ).toBe(true);
+});
+
 test("catálogo accesible y adaptable a 360 px", async ({ page }, testInfo) => {
   await page.goto("/#/vacantes");
   await expect(

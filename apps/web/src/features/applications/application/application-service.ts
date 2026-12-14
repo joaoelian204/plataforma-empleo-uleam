@@ -117,6 +117,9 @@ export function applicationService(runtime: Runtime) {
             rating: null,
             interviewAt: "",
             interviewPlace: "",
+            interviewResponse: "pending",
+            proposedInterviewAt: "",
+            interviewResponseReason: "",
             startDate: "",
             confirmed: false,
             rejectionReason: "",
@@ -210,7 +213,10 @@ export function applicationService(runtime: Runtime) {
     },
     /** Calificación interna del candidato por la empresa (A.7: 1 a 5, opcional). */
     rate(actor: string, id: string, rating: number | null) {
-      if (rating !== null && !(Number.isInteger(rating) && rating >= 1 && rating <= 5))
+      if (
+        rating !== null &&
+        !(Number.isInteger(rating) && rating >= 1 && rating <= 5)
+      )
         throw new FieldValidationError({
           rating: "Selecciona una calificación de 1 a 5.",
         });
@@ -249,6 +255,61 @@ export function applicationService(runtime: Runtime) {
             runtime.now(),
             "Retirada por el candidato",
           );
+        },
+      );
+    },
+    respondToInterview(
+      actor: string,
+      id: string,
+      response: "accepted" | "proposed" | "declined",
+      details: { proposedAt: string; reason: string },
+    ) {
+      return transact(
+        runtime,
+        actor,
+        ["candidate"],
+        "Respuesta a entrevista",
+        id,
+        (state) => {
+          const application = state.applications.find(
+            (item) =>
+              item.id === id &&
+              item.candidateId === actor &&
+              item.status === "interview",
+          );
+          if (!application)
+            throw new Error("No hay una entrevista pendiente para responder.");
+          if (application.interviewResponse !== "pending")
+            throw new Error("Ya registraste una respuesta a esta entrevista.");
+          const reason = details.reason.trim();
+          if (
+            response !== "accepted" &&
+            (reason.length < 10 || reason.length > 500)
+          )
+            throw new FieldValidationError({
+              reason: "Explica tu respuesta en 10 a 500 caracteres.",
+            });
+          if (response === "proposed") {
+            const proposedAt = Date.parse(details.proposedAt);
+            if (
+              !Number.isFinite(proposedAt) ||
+              proposedAt <= Date.parse(runtime.now())
+            )
+              throw new FieldValidationError({
+                proposedAt: "Propón una fecha y hora futuras.",
+              });
+            application.proposedInterviewAt = details.proposedAt;
+          }
+          application.interviewResponse = response;
+          application.interviewResponseReason =
+            response === "accepted" ? "" : reason;
+          const note =
+            response === "accepted"
+              ? "Aceptó la entrevista"
+              : response === "proposed"
+                ? `Propuso otro horario: ${details.proposedAt} · ${reason}`
+                : `Declinó la entrevista · ${reason}`;
+          track(application, "interview", runtime.now(), note);
         },
       );
     },

@@ -3,7 +3,7 @@ import { testRuntime } from "../../../shared/application/test-runtime";
 import { companyService } from "../../companies/application/company-service";
 import { vacancyService } from "../../vacancies/application/vacancy-service";
 import { applicationService } from "./application-service";
-import { matchSkills } from "../../matching/domain/match";
+import { matchSkills, matchVacancy } from "../../matching/domain/match";
 import { profileService } from "../../candidates/application/profile-service";
 import { fieldErrors } from "../../../shared/domain/validation";
 import { ZodError } from "zod";
@@ -128,12 +128,121 @@ describe("flujo de empleo y permisos", () => {
     const state = (await testRuntime()).repository.read();
     const profile = state.profiles[0];
     expect(matchSkills(profile, state.vacancies[0].skills)?.score).toBe(100);
+    const weighted = matchSkills(profile, state.vacancies[0].skills);
+    expect(weighted?.explanation).toContain(
+      "No utiliza edad, género, discapacidad",
+    );
+    const vacancyMatch = matchVacancy(profile, state.vacancies[0]);
+    expect(vacancyMatch?.score).toBeGreaterThanOrEqual(70);
+    expect(vacancyMatch?.explanation).toContain("70 % competencias");
     expect(
       matchSkills(
         { ...profile, matchingConsent: false },
         state.vacancies[0].skills,
       ),
     ).toBeNull();
+  });
+  it("mantiene el consentimiento y registra vacantes guardadas u ocultas", async () => {
+    const runtime = await testRuntime();
+    const profiles = profileService(runtime);
+    const initial = runtime.repository.read().profiles[0];
+    const saved = profiles.save("candidate-demo", initial);
+    expect(saved.privacyAcceptedAt).toBe(initial.privacyAcceptedAt);
+    const state = runtime.repository.read();
+    state.profiles[0].consentVersion = "v0.9";
+    state.profiles[0].privacyAcceptedAt = "2026-01-01T00:00:00.000Z";
+    runtime.repository.write(state);
+    const reaccepted = profiles.save("candidate-demo", state.profiles[0]);
+    expect(reaccepted.privacyAcceptedAt).toBe(runtime.now());
+    profiles.setVacancyPreference(
+      "candidate-demo",
+      "vacancy-react",
+      "saved",
+      true,
+    );
+    profiles.setVacancyPreference(
+      "candidate-demo",
+      "vacancy-data",
+      "hidden",
+      true,
+    );
+    const updated = runtime.repository.read().profiles[0];
+    expect(updated.savedVacancyIds).toContain("vacancy-react");
+    expect(updated.hiddenVacancyIds).toContain("vacancy-data");
+    profiles.setVacancyPreference(
+      "candidate-demo",
+      "vacancy-data",
+      "hidden",
+      false,
+    );
+    expect(
+      runtime.repository.read().profiles[0].hiddenVacancyIds,
+    ).not.toContain("vacancy-data");
+  });
+  it("registra respuestas de entrevista sin confundirlas con retirar la postulación", async () => {
+    const runtime = await testRuntime();
+    const service = applicationService(runtime);
+    const details = {
+      note: "",
+      reason: "",
+      interviewAt: "2026-12-10T14:00:00Z",
+      interviewPlace: "Sala de demostración",
+      startDate: "",
+    };
+    service.apply("candidate-demo", "vacancy-react", true);
+    const firstId = runtime.repository.read().applications[0].id;
+    for (const status of ["in_review", "shortlisted", "interview"] as const)
+      service.advance("company-demo", firstId, status, details);
+    expect(() =>
+      service.respondToInterview("candidate-demo", firstId, "proposed", {
+        proposedAt: "2026-12-08T14:00",
+        reason: "Necesito coordinar el horario con mis clases.",
+      }),
+    ).toThrow("fecha y hora futuras");
+    service.respondToInterview("candidate-demo", firstId, "proposed", {
+      proposedAt: "2026-12-12T14:00",
+      reason: "Necesito coordinar el horario con mis clases.",
+    });
+    const proposed = runtime.repository.read().applications[0];
+    expect(proposed.status).toBe("interview");
+    expect(proposed.interviewResponse).toBe("proposed");
+    expect(proposed.proposedInterviewAt).toBe("2026-12-12T14:00");
+    expect(proposed.history.at(-1)?.note).toContain("Propuso otro horario");
+    expect(() =>
+      service.respondToInterview("candidate-demo", firstId, "accepted", {
+        proposedAt: "",
+        reason: "",
+      }),
+    ).toThrow("Ya registraste");
+    service.withdraw("candidate-demo", firstId);
+    const withdrawn = runtime.repository.read().applications[0];
+    expect(withdrawn.status).toBe("withdrawn");
+    expect(withdrawn.history.at(-1)?.note).toBe("Retirada por el candidato");
+    expect(withdrawn.history.at(-2)?.note).toContain("Propuso otro horario");
+  });
+  it("distingue el rechazo de entrevista y registra motivo e historial", async () => {
+    const runtime = await testRuntime();
+    const service = applicationService(runtime);
+    service.apply("candidate-demo", "vacancy-react", true);
+    const id = runtime.repository.read().applications[0].id;
+    const details = {
+      note: "",
+      reason: "",
+      interviewAt: "2026-12-10T14:00:00Z",
+      interviewPlace: "Sala de demostración",
+      startDate: "",
+    };
+    for (const status of ["in_review", "shortlisted", "interview"] as const)
+      service.advance("company-demo", id, status, details);
+    service.respondToInterview("candidate-demo", id, "declined", {
+      proposedAt: "",
+      reason: "No puedo asistir en la fecha acordada.",
+    });
+    const application = runtime.repository.read().applications[0];
+    expect(application.status).toBe("interview");
+    expect(application.interviewResponse).toBe("declined");
+    expect(application.history.at(-1)?.note).toContain("Declinó la entrevista");
+    expect(application.history.at(-1)?.note).toContain("No puedo asistir");
   });
   it("exige motivo de catálogo al descartar y permite revisión humana", async () => {
     const runtime = await testRuntime();
@@ -196,7 +305,12 @@ describe("flujo de empleo y permisos", () => {
     expect(() =>
       service.review("admin-demo", draft.id, "published", ""),
     ).toThrow("ya fue revisada");
-    service.update("company-demo", draft.id, { ...vacancy, benefits: "Seguro" }, false);
+    service.update(
+      "company-demo",
+      draft.id,
+      { ...vacancy, benefits: "Seguro" },
+      false,
+    );
     service.submitDraft("company-demo", draft.id);
     expect(
       runtime.repository.read().vacancies.find((item) => item.id === draft.id)

@@ -41,6 +41,18 @@ export function ApplicationReview({
         <Status value={application.status} />
       </div>
       <p>{vacancy.title}</p>
+      {application.interviewResponse !== "pending" && (
+        <div className="feedback">
+          <strong>Respuesta del candidato a la entrevista: </strong>
+          {application.interviewResponse === "accepted"
+            ? "Aceptada"
+            : application.interviewResponse === "proposed"
+              ? `Propuso ${application.proposedInterviewAt}`
+              : "Declinó la entrevista"}
+          {application.interviewResponseReason &&
+            ` · Motivo: ${application.interviewResponseReason}`}
+        </div>
+      )}
       {profile && <CandidateSummary candidate={candidate} profile={profile} />}
       {match && (
         <details>
