@@ -12,7 +12,7 @@ test("empresa ve su inicio con entrevistas y contadores", async ({ page }) => {
   ).toBeVisible();
   await expect(
     page.locator("dl.metrics > div").filter({ hasText: "Vacantes publicadas" }),
-  ).toContainText("3");
+  ).toHaveText(/Vacantes publicadas\s*3$/);
   await expect(
     page.getByRole("link", { name: "Ver postulaciones" }),
   ).toBeVisible();

@@ -258,4 +258,31 @@ describe("agenda de entrevistas", () => {
     }
     expect(read(runtime).interview?.status).toBe("pending");
   });
+
+  it("bloquea a una segunda empresa aprobada", async () => {
+    const { runtime, service, id } = await setup();
+    service.advance("company-demo", id, "interview", details);
+    const state = runtime.repository.read();
+    const user = structuredClone(
+      state.users.find((u) => u.id === "company-demo")!,
+    );
+    const company = structuredClone(
+      state.companies.find((c) => c.userId === "company-demo")!,
+    );
+    state.users.push({ ...user, id: "company-2", email: "otra@example.com" });
+    state.companies.push({
+      ...company,
+      id: "company-2-co",
+      userId: "company-2",
+      status: "approved",
+    });
+    runtime.repository.write(state);
+    expect(() =>
+      service.manageInterview("company-2", id, {
+        action: "cancel",
+        reason: "Motivo válido",
+      }),
+    ).toThrow("No puedes gestionar esta postulación.");
+    expect(read(runtime).interview?.status).toBe("pending");
+  });
 });
