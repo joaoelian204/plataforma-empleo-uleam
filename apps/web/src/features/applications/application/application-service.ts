@@ -184,7 +184,18 @@ export function applicationService(runtime: Runtime) {
             if (details.interviewMessage.trim().length > 500)
               errors.message = "Usa como máximo 500 caracteres.";
             if (Object.keys(errors).length)
-              throw new FieldValidationError(errors);
+              throw new FieldValidationError(
+                Object.fromEntries(
+                  Object.entries(errors).map(([key, text]) => [
+                    ({
+                      at: "interviewAt",
+                      location: "interviewPlace",
+                      message: "interviewMessage",
+                    } as Record<string, string>)[key] ?? key,
+                    text,
+                  ]),
+                ),
+              );
             application.interviewAt = details.interviewAt;
             application.interviewPlace = location;
             application.interview = {

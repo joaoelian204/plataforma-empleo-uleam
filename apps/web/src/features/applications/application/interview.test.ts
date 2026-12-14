@@ -56,7 +56,9 @@ describe("agenda de entrevistas", () => {
       });
       expect.unreachable();
     } catch (error) {
-      expect((error as FieldValidationError).errors).toHaveProperty("location");
+      expect((error as FieldValidationError).errors).toHaveProperty(
+        "interviewPlace",
+      );
     }
   });
 
@@ -73,13 +75,17 @@ describe("agenda de entrevistas", () => {
     } catch (error) {
       expect((error as FieldValidationError).errors).toHaveProperty("at");
     }
-    expect(() =>
+    try {
       service.respondInterview("candidate-demo", id, {
         action: "propose",
         at: "2026-12-22T10:00",
         note: "x".repeat(501),
-      }),
-    ).toThrow();
+      });
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(FieldValidationError);
+      expect((error as FieldValidationError).errors).toHaveProperty("note");
+    }
     service.respondInterview("candidate-demo", id, {
       action: "propose",
       at: "2026-12-22T10:00",
@@ -95,7 +101,7 @@ describe("agenda de entrevistas", () => {
     expect(app.interviewAt).toBe("2026-12-22T10:00");
     expect(() =>
       service.manageInterview("company-demo", id, { action: "accept_proposal" }),
-    ).toThrow();
+    ).toThrow("Esta entrevista ya no admite cambios.");
     service.manageInterview("company-demo", id, {
       action: "cancel",
       reason: "Cambio de planes",
@@ -131,6 +137,24 @@ describe("agenda de entrevistas", () => {
         reason: "no",
       }),
     ).toThrow();
+  });
+
+  it("rechaza reprogramar a una fecha pasada con errores en at", async () => {
+    const { service, id } = await setup();
+    service.advance("company-demo", id, "interview", details);
+    try {
+      service.manageInterview("company-demo", id, {
+        action: "reschedule",
+        mode: "in_person",
+        at: "2026-12-01T10:00",
+        location: "Oficina central, Manta",
+        message: "",
+      });
+      expect.unreachable();
+    } catch (error) {
+      expect(error).toBeInstanceOf(FieldValidationError);
+      expect((error as FieldValidationError).errors).toHaveProperty("at");
+    }
   });
 
   it("bloquea a otro candidato y a postulaciones finalizadas", async () => {
