@@ -6,12 +6,17 @@ import { Field } from "../../../shared/ui/Field";
 import { formatMoney, formatDate } from "../../../shared/ui/format";
 
 export function VacanciesPage() {
-  const { state } = useWorkspace();
+  const { state, user, runtime, refresh } = useWorkspace();
+  const profile =
+    user?.role === "candidate"
+      ? state.profiles.find((item) => item.userId === user.id)
+      : undefined;
   const [params] = useSearchParams();
   const [search, setSearch] = useState(() => params.get("q") ?? "");
   const [city, setCity] = useState("");
   const [modality, setModality] = useState("");
   const [career, setCareer] = useState("");
+  const [preferenceError, setPreferenceError] = useState("");
   const today = new Date().toISOString().slice(0, 10);
   const vacancies = state.vacancies
     .filter(
@@ -41,6 +46,16 @@ export function VacanciesPage() {
           <p>Encuentra un lugar para poner en práctica lo que sabes.</p>
         </div>
       </header>
+      {profile && (
+        <p role="status" className="results-count">
+          Usa «Guardar vacante» para añadir oportunidades a Mi área.
+        </p>
+      )}
+      {preferenceError && (
+        <p role="alert" className="feedback error">
+          {preferenceError}
+        </p>
+      )}
       <div className="search-bar">
         <Field
           name="search"
@@ -116,6 +131,35 @@ export function VacanciesPage() {
                   </strong>
                   <span>Cierra el {formatDate(vacancy.closes)}</span>
                   <Link to={`/vacantes/${vacancy.id}`}>Ver oportunidad</Link>
+                  {user?.role === "candidate" && (
+                    <button
+                      type="button"
+                      className="secondary"
+                      disabled={!profile}
+                      onClick={() => {
+                        try {
+                          runtime.profiles.setVacancyPreference(
+                            user.id,
+                            vacancy.id,
+                            "saved",
+                            !profile?.savedVacancyIds.includes(vacancy.id),
+                          );
+                          setPreferenceError("");
+                          refresh();
+                        } catch (reason) {
+                          setPreferenceError(
+                            reason instanceof Error
+                              ? reason.message
+                              : "No se pudo guardar la vacante.",
+                          );
+                        }
+                      }}
+                    >
+                      {profile?.savedVacancyIds.includes(vacancy.id)
+                        ? "Quitar de guardadas"
+                        : "Guardar vacante"}
+                    </button>
+                  )}
                 </div>
               </article>
             ))}

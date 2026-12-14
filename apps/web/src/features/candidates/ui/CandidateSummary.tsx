@@ -47,7 +47,9 @@ export function CandidateSummary({
         <ul>
           {profile.skills.map((skill) => (
             <li key={skill.name}>
-              {skill.name} · {skill.level}
+              {skill.name} · {skill.level} · {skill.category}
+              {skill.evidence &&
+                ` · Evidencia (${skill.evidenceType}): ${skill.evidence}`}
             </li>
           ))}
         </ul>

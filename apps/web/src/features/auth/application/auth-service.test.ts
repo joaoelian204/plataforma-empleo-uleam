@@ -46,7 +46,7 @@ describe("acceso simulado", () => {
   it("bloquea temporalmente la cuenta tras intentos fallidos", async () => {
     const service = authService(await testRuntime());
     const wrong = {
-      email: "candidato@example.test",
+      email: "candidato@ejemplo.ec",
       password: "Incorrecta!2026",
     };
     for (let attempt = 0; attempt < 5; attempt++)

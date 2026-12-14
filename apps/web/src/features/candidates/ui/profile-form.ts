@@ -34,11 +34,14 @@ export const profileDraftSchema = z.object({
   ),
   noExperience: z.boolean(),
   certificates: z.array(fileSchema),
+  preferredModalities: z.array(z.enum(catalogs.modalities)),
+  savedVacancyIds: z.array(z.string()),
+  hiddenVacancyIds: z.array(z.string()),
   visible: z.boolean(),
   matchingConsent: z.boolean(),
   privacy: z.boolean(),
 });
-export type ProfileDraft = z.infer<typeof profileDraftSchema>;
+export type ProfileDraft = z.output<typeof profileDraftSchema>;
 export const emptyProfile: ProfileDraft = {
   cedula: "",
   phone: "",
@@ -54,6 +57,9 @@ export const emptyProfile: ProfileDraft = {
   experience: [],
   noExperience: false,
   certificates: [],
+  preferredModalities: [],
+  savedVacancyIds: [],
+  hiddenVacancyIds: [],
   visible: false,
   matchingConsent: false,
   privacy: false,

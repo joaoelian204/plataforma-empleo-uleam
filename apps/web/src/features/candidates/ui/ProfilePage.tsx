@@ -12,6 +12,8 @@ import {
 } from "../../../shared/infrastructure/drafts";
 import { createCv } from "../infrastructure/cv-pdf";
 import { EducationEditor, ExperienceEditor } from "./HistoryEditor";
+import { catalogs } from "../../../data/catalogs";
+import { formatDateTime } from "../../../shared/ui/format";
 import {
   emptyProfile,
   profileDraftSchema,
@@ -23,8 +25,9 @@ export function ProfilePage() {
   const { state, user, runtime } = useWorkspace();
   const profile = state.profiles.find((item) => item.userId === user!.id);
   const draftKey = `profile.${user!.id}`;
+  const initialDraft = profileDraftSchema.parse(profile ?? emptyProfile);
   const editor = useEditor<ProfileDraft>(
-    loadDraft(draftKey, profileDraftSchema, profile ?? emptyProfile),
+    loadDraft(draftKey, profileDraftSchema, initialDraft),
   );
   const required = [
     editor.value.cedula,
@@ -96,12 +99,36 @@ export function ProfilePage() {
           value={editor.value.skills}
           onChange={(v) => editor.set("skills", v)}
           error={editor.errors.skills}
+          errors={editor.errors}
         />
         <LanguagesEditor
           value={editor.value.languages}
           onChange={(v) => editor.set("languages", v)}
           error={editor.errors.languages}
         />
+        <fieldset>
+          <legend>Preferencias de modalidad</legend>
+          <p>Selecciona las modalidades que te interesan.</p>
+          {catalogs.modalities.map((modality) => (
+            <Field
+              key={modality}
+              name={`modality-${modality}`}
+              label={modality}
+              type="checkbox"
+              value={editor.value.preferredModalities.includes(modality)}
+              onChange={(checked) =>
+                editor.set(
+                  "preferredModalities",
+                  checked
+                    ? [...editor.value.preferredModalities, modality]
+                    : editor.value.preferredModalities.filter(
+                        (item) => item !== modality,
+                      ),
+                )
+              }
+            />
+          ))}
+        </fieldset>
         <EducationEditor
           value={editor.value.education}
           onChange={(v) => editor.set("education", v)}
@@ -131,7 +158,7 @@ export function ProfilePage() {
           limit={5}
           error={editor.errors.certificates}
         />
-        <fieldset>
+        <fieldset id="matching-consent">
           <legend>Privacidad y preferencias</legend>
           {(
             [
@@ -145,7 +172,7 @@ export function ProfilePage() {
               ],
               [
                 "matchingConsent",
-                "Autorizo la comparación explicable de mis competencias",
+                "Autorizo la afinidad orientativa explicable (70 % competencias, 20 % carrera, 10 % ubicación/modalidad); puedo desactivarla cuando quiera",
               ],
             ] as const
           ).map(([name, label]) => (
@@ -163,6 +190,12 @@ export function ProfilePage() {
             Al postular autorizarás por separado compartir tu perfil con la
             empresa de esa vacante.
           </p>
+          {profile?.privacyAcceptedAt && (
+            <p>
+              Consentimiento LOPDP aceptado · versión {profile.consentVersion} ·{" "}
+              {formatDateTime(profile.privacyAcceptedAt)}.
+            </p>
+          )}
         </fieldset>
         <Feedback errors={editor.errors} message={editor.message} />
         <div className="button-row">
