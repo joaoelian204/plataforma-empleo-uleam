@@ -19,6 +19,9 @@ El Modelo de Gestión define el dominio, los procesos SOP y los datos por pantal
 | REQ-09 | Buscar y filtrar vacantes. | Vacantes | Módulo Vacantes y pasantías | Consulta desde candidato |
 | REQ-10 | Postular una sola vez por vacante y compartir con consentimiento. | Postulaciones | Anexo A.6 | Postulación y duplicado bloqueado |
 | REQ-11 | Gestionar estados ATS y bitácora de cambios. | Postulaciones | Anexo A.7; SOP fase 9 | Tablero de empresa |
+| REQ-11a | Agendar entrevistas presenciales o virtuales; el candidato confirma o propone otro horario y la empresa reprograma o cancela con motivo, con historial y archivo de calendario. | Postulaciones | Anexo A.7; SOP fase 9 | Panel de entrevista en la ficha y en Mis postulaciones |
+| REQ-11b | Consultar postulantes en tabla con filtros por vacante y estado, y abrir su ficha. | Postulaciones | Anexo A.7; SOP fase 9 | Selección de talento |
+| REQ-11c | Mostrar a la empresa su estado de verificación, indicadores y próximas entrevistas. | Empresas | Anexo A.3 y A.7 | Inicio de la empresa en Mi espacio |
 | REQ-12 | Registrar contratación y cerrar vacante al completar plazas. | Postulaciones | Anexo A.8; SOP fase 10 | Cierre y confirmación |
 | REQ-13 | Moderar vacantes y consultar indicadores básicos. | Administración | Sección 10.1 y 10.3 | Panel de administrador |
 | REQ-14 | Calcular compatibilidad por competencias de forma explicable. | Matching | Sección 10.2 y 10.5 | Resultado revisable por persona |

@@ -88,6 +88,7 @@ En un alojamiento estático conectado al repositorio, ejecuta `pnpm install --fr
 ## Equipo
 
 - joaoelian204: repositorio y desarrollo inicial.
+- David Jaramillo: módulo Empresa (agenda de entrevistas, tabla de postulantes e inicio de la empresa).
 - Pendiente: completar nombres y responsabilidades de los demás integrantes.
 
 ## Documentación
