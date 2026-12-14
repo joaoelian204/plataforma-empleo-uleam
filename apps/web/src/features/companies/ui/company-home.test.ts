@@ -108,4 +108,18 @@ describe("companyHomeSummary", () => {
     expect(result.rescheduleRequests).toBe(1);
     expect(result.upcoming).toHaveLength(0);
   });
+
+  it("no cuenta propuestas de nuevo horario fuera del estado entrevista", () => {
+    const result = companyHomeSummary(
+      input(
+        ["shortlisted", "evaluation"].map((status, i) =>
+          application(`x${i}`, "v1", status, {
+            at: "2027-02-01T10:00",
+            status: "reschedule_requested",
+          }),
+        ),
+      ),
+    );
+    expect(result.rescheduleRequests).toBe(0);
+  });
 });

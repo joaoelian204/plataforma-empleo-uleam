@@ -11,8 +11,8 @@ test("empresa ve su inicio con entrevistas y contadores", async ({ page }) => {
     page.getByText("No tienes entrevistas programadas."),
   ).toBeVisible();
   await expect(
-    page.locator("div", { has: page.getByText("Vacantes publicadas") }).last(),
-  ).toContainText(/Vacantes publicadas\s*3$/);
+    page.locator("dl.metrics > div").filter({ hasText: "Vacantes publicadas" }),
+  ).toContainText("3");
   await expect(
     page.getByRole("link", { name: "Ver postulaciones" }),
   ).toBeVisible();

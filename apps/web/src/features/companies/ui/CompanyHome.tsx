@@ -60,7 +60,7 @@ export function CompanyHome() {
       <section aria-labelledby="company-interviews">
         <h2 id="company-interviews">Próximas entrevistas</h2>
         {reschedule > 0 && (
-          <p className="feedback error" role="alert">
+          <p className="feedback" role="status">
             Tienes {reschedule}{" "}
             {reschedule === 1
               ? "propuesta de nuevo horario"
@@ -79,7 +79,7 @@ export function CompanyHome() {
               return (
                 <li key={item.application.id}>
                   <Link to="/seleccion">
-                    {formatDateTime(item.at)} · {candidate?.name}
+                    {formatDateTime(item.at)} · {candidate?.name ?? "Candidato"}
                   </Link>
                   <span>
                     {item.vacancy.title} · {interviewStatusLabels[item.status]}

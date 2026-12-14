@@ -8,7 +8,6 @@ const inProcessStatuses: readonly string[] = [
   "evaluation",
   "offer",
 ];
-const closedStatuses: readonly string[] = ["rejected", "withdrawn", "hired"];
 const maxUpcoming = 5;
 
 type HomeVacancy = Pick<Vacancy, "id" | "companyId" | "title" | "status">;
@@ -42,12 +41,11 @@ export function companyHomeSummary(input: {
   let rescheduleRequests = 0;
   for (const application of applications) {
     const { interview } = application;
-    if (!interview || closedStatuses.includes(application.status)) continue;
+    if (!interview || application.status !== "interview") continue;
     if (interview.status === "reschedule_requested") rescheduleRequests += 1;
     const vacancy = byId.get(application.vacancyId);
     if (
       vacancy &&
-      application.status === "interview" &&
       (interview.status === "pending" || interview.status === "confirmed") &&
       Date.parse(interview.at) >= now
     )
