@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom";
+import { CompanyHome } from "../features/companies/ui/CompanyHome";
 import { useWorkspace } from "./WorkspaceProvider";
 
 export function Dashboard() {
   const { user, state } = useWorkspace();
   const profile = state.profiles.find((item) => item.userId === user!.id);
-  const company = state.companies.find((item) => item.userId === user!.id);
   return (
     <section>
       <header className="page-heading">
@@ -58,32 +58,7 @@ export function Dashboard() {
           </section>
         </>
       )}
-      {user!.role === "company" && (
-        <div className="welcome-panel">
-          <h2>
-            {company?.status === "approved"
-              ? "Conecta tu equipo con nuevo talento."
-              : "Verifica tu empresa para empezar."}
-          </h2>
-          <p>
-            Registra tu organización, publica una oportunidad y acompaña a los
-            candidatos durante el proceso de selección.
-          </p>
-          <div className="button-row">
-            <Link
-              className="button"
-              to={
-                company?.status === "approved" ? "/vacantes/nueva" : "/empresa"
-              }
-            >
-              {company?.status === "approved"
-                ? "Crear vacante"
-                : "Completar empresa"}
-            </Link>
-            <Link to="/seleccion">Ver postulaciones</Link>
-          </div>
-        </div>
-      )}
+      {user!.role === "company" && <CompanyHome />}
       {user!.role === "admin" && (
         <div className="welcome-panel">
           <h2>Una comunidad de oportunidades verificadas.</h2>
