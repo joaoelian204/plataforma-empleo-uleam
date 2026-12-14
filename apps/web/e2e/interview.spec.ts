@@ -20,6 +20,7 @@ const interviewPanel = (page: Page) =>
 async function openSelection(page: Page) {
   await login(page, "Empresa");
   await page.getByRole("link", { name: "Selección de talento" }).click();
+  await page.getByRole("button", { name: /Ver ficha/ }).click();
 }
 
 async function openApplications(page: Page) {

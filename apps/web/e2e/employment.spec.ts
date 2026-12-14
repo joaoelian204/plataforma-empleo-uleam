@@ -113,6 +113,7 @@ test("empresa nueva, aprobación, vacante, postulación y selección hasta contr
     .getByRole("button", { name: "Iniciar sesión", exact: true })
     .click();
   await page.getByRole("link", { name: "Selección de talento" }).click();
+  await page.getByRole("button", { name: /Ver ficha/ }).click();
   for (const status of [
     "in_review",
     "shortlisted",
