@@ -22,6 +22,8 @@ export function ApplicationReview({
     reason: "",
     interviewAt: "",
     interviewPlace: "",
+    interviewMode: "in_person" as const,
+    interviewMessage: "",
     startDate: "",
   });
   const ratingEditor = useEditor({ rating: String(application.rating ?? "") });

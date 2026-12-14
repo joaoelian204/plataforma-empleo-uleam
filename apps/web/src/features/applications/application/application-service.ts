@@ -9,14 +9,19 @@ import {
   type Application,
   type ApplicationStatus,
 } from "../domain/application";
+import { validateInterviewSlot, type Interview } from "../domain/interview";
 
 export interface AdvanceDetails {
   note: string;
   reason: string;
   interviewAt: string;
   interviewPlace: string;
+  interviewMode: Interview["mode"];
+  interviewMessage: string;
   startDate: string;
 }
+
+const closedInterview = "Esta entrevista ya no admite cambios.";
 
 /** Postulación y vacante gestionables por la empresa aprobada del actor. */
 function companyApplication(state: Workspace, actor: string, id: string) {
@@ -167,17 +172,31 @@ export function applicationService(runtime: Runtime) {
               reason: "Selecciona un motivo objetivo de descarte.",
             });
           if (status === "interview") {
-            const errors: Record<string, string> = {};
-            const at = Date.parse(details.interviewAt);
-            if (!Number.isFinite(at) || at <= Date.parse(runtime.now()))
-              errors.interviewAt = "Selecciona una fecha y hora futuras.";
-            if (details.interviewPlace.trim().length < 5)
-              errors.interviewPlace =
-                "Indica el lugar o enlace (mínimo 5 caracteres).";
+            const location = details.interviewPlace.trim();
+            const errors = validateInterviewSlot(
+              {
+                mode: details.interviewMode,
+                at: details.interviewAt,
+                location,
+              },
+              runtime.now(),
+            );
+            if (details.interviewMessage.trim().length > 500)
+              errors.message = "Usa como máximo 500 caracteres.";
             if (Object.keys(errors).length)
               throw new FieldValidationError(errors);
             application.interviewAt = details.interviewAt;
-            application.interviewPlace = details.interviewPlace.trim();
+            application.interviewPlace = location;
+            application.interview = {
+              mode: details.interviewMode,
+              at: details.interviewAt,
+              location,
+              message: details.interviewMessage.trim(),
+              status: "pending",
+              proposal: null,
+              reason: "",
+              log: [{ at: runtime.now(), text: "Invitación enviada" }],
+            };
           }
           if (status === "hired") {
             if (
@@ -224,6 +243,130 @@ export function applicationService(runtime: Runtime) {
         (state) => {
           const { application } = companyApplication(state, actor, id);
           application.rating = rating;
+        },
+      );
+    },
+    respondInterview(
+      actor: string,
+      id: string,
+      response:
+        | { action: "accept" }
+        | { action: "propose"; at: string; note: string },
+    ) {
+      return transact(
+        runtime,
+        actor,
+        ["candidate"],
+        "Respuesta a entrevista",
+        id,
+        (state) => {
+          const application = state.applications.find(
+            (item) => item.id === id && item.candidateId === actor,
+          );
+          if (!application) throw new Error("No puedes responder esta entrevista.");
+          const interview = application.interview;
+          if (
+            application.status !== "interview" ||
+            !interview ||
+            interview.status !== "pending"
+          )
+            throw new Error(closedInterview);
+          if (response.action === "accept") {
+            interview.status = "confirmed";
+            interview.log.push({
+              at: runtime.now(),
+              text: "Entrevista confirmada por el candidato",
+            });
+            return;
+          }
+          const note = response.note.trim();
+          const errors: Record<string, string> = {};
+          const at = Date.parse(response.at);
+          if (Number.isNaN(at) || at <= Date.parse(runtime.now()))
+            errors.at = "Selecciona una fecha y hora futuras.";
+          if (note.length > 500)
+            errors.note = "Usa como máximo 500 caracteres.";
+          if (Object.keys(errors).length) throw new FieldValidationError(errors);
+          interview.status = "reschedule_requested";
+          interview.proposal = { at: response.at, note };
+          interview.log.push({
+            at: runtime.now(),
+            text: "El candidato propuso un nuevo horario",
+          });
+        },
+      );
+    },
+    manageInterview(
+      actor: string,
+      id: string,
+      command:
+        | { action: "accept_proposal" }
+        | {
+            action: "reschedule";
+            mode: Interview["mode"];
+            at: string;
+            location: string;
+            message: string;
+          }
+        | { action: "cancel"; reason: string },
+    ) {
+      return transact(
+        runtime,
+        actor,
+        ["company"],
+        "Gestión de entrevista",
+        id,
+        (state) => {
+          const { application } = companyApplication(state, actor, id);
+          const interview = application.interview;
+          if (
+            application.status !== "interview" ||
+            !interview ||
+            interview.status === "cancelled"
+          )
+            throw new Error(closedInterview);
+          const now = runtime.now();
+          if (command.action === "accept_proposal") {
+            if (interview.status !== "reschedule_requested" || !interview.proposal)
+              throw new Error(closedInterview);
+            interview.at = interview.proposal.at;
+            interview.status = "confirmed";
+            interview.proposal = null;
+            interview.log.push({ at: now, text: "Nuevo horario aceptado" });
+            application.interviewAt = interview.at;
+          } else if (command.action === "reschedule") {
+            const location = command.location.trim();
+            const errors = validateInterviewSlot(
+              { mode: command.mode, at: command.at, location },
+              now,
+            );
+            if (command.message.trim().length > 500)
+              errors.message = "Usa como máximo 500 caracteres.";
+            if (Object.keys(errors).length)
+              throw new FieldValidationError(errors);
+            interview.mode = command.mode;
+            interview.at = command.at;
+            interview.location = location;
+            interview.message = command.message.trim();
+            interview.status = "pending";
+            interview.proposal = null;
+            interview.log.push({ at: now, text: "Entrevista reprogramada" });
+            application.interviewAt = command.at;
+            application.interviewPlace = location;
+          } else {
+            const reason = command.reason.trim();
+            if (reason.length < 5 || reason.length > 300)
+              throw new FieldValidationError({
+                reason: "Explica el motivo en 5 a 300 caracteres.",
+              });
+            interview.status = "cancelled";
+            interview.proposal = null;
+            interview.reason = reason;
+            interview.log.push({
+              at: now,
+              text: `Entrevista cancelada: ${reason}`,
+            });
+          }
         },
       );
     },
