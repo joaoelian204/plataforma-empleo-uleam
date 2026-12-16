@@ -1,0 +1,72 @@
+/* ==================================================================
+   Empleo ULEAM · Capa de accesibilidad y personalización (mejoras v1.1)
+   Se carga después de estilos.css. Cada bloque cita el criterio que atiende:
+   WCAG 2.2 (W3C, 2023), ISO 9241-110:2020 y heurísticas de Nielsen.
+   ================================================================== */
+
+/* M1 · 1.4.3 Contraste mínimo: colores de apoyo con texto blanco ≥ 4,5:1.
+   Variantes oscuras del manual: naranja #D83B16 (4,61:1), verde #258639 (4,62:1), cian #1B7E94 (4,71:1). */
+.s2f-s{opacity:1}
+
+/* M3 · 2.5.8 Tamaño del objetivo (mínimo): ningún control queda por debajo de 24 × 24 px.
+   El reset global *{min-width:0} encogía los botones de solo icono (editar/eliminar) a 15–19 px. */
+.lnk{min-height:24px}
+button.lnk{flex:none;min-width:24px;justify-content:center}
+.auth-alt .lnk{display:inline-flex;min-height:24px;vertical-align:middle}
+.meta>a{display:flex;align-items:center;min-height:24px}
+
+/* M5 · 2.4.11 Foco no oculto (mínimo): el encabezado fijo y la barra inferior móvil
+   no tapan el elemento que recibe el foco al tabular. */
+html{scroll-padding-top:84px;scroll-padding-bottom:88px}
+
+/* M7 · 1.4.10 Reajuste: las etiquetas largas («Pasantía en Constructora Montecristi desde…»)
+   no podían partir línea y se cortaban a 360–375 px. */
+.tag{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+
+/* M8 · Migas de pan: lista ordenada con separadores decorativos (no los lee el lector de pantalla),
+   niveles anteriores como botones de 24 px o más y el nivel actual marcado con aria-current. */
+.crumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:2px 0;list-style:none;margin:0;padding:0;min-width:0}
+.crumbs li{display:flex;align-items:center;min-width:0}
+.crumbs li+li::before{content:"›";margin:0 8px;color:var(--muted);font-weight:600}
+.crumbs button{background:none;border:0;padding:2px 4px;margin:0 -4px;min-height:28px;font:inherit;font-weight:600;color:var(--az-600);text-decoration:underline;text-underline-offset:3px;cursor:pointer;max-width:26ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:4px}
+.crumbs button:hover{color:var(--az-800);background:var(--az-50)}
+.crumbs [aria-current]{font-weight:600;color:var(--ink);max-width:34ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crumbs-main{font-size:13.5px;margin:0 0 14px}
+.crumbs-main+.back[onclick="App.back()"]{display:none}
+header.top .crumb .crumbs{font-size:14px}
+header.top .crumbs li+li::before{color:#BFD4F2}
+header.top .crumbs button{color:#fff;text-decoration-color:rgba(255,255,255,.55)}
+header.top .crumbs button:hover{background:rgba(255,255,255,.12);color:#fff}
+header.top .crumbs [aria-current]{color:#fff}
+@media (min-width:900px){body.authed .crumbs-main{display:none}}
+@media (max-width:899px){.crumbs-main [aria-current]{max-width:22ch}.crumbs-main button{max-width:16ch}}
+
+/* M6 · Personalización (ISO 9241-110, principio 6) · 1.4.4 Cambio de tamaño del texto ·
+   1.4.12 Espaciado del texto · 2.3.3 Animación por interacciones.
+   Las clases las aplica js/accesibilidad.js según las preferencias guardadas. */
+html.a11y-t1{zoom:1.12}
+html.a11y-t2{zoom:1.25}
+html.a11y-esp body{line-height:1.8;letter-spacing:.02em;word-spacing:.12em}
+html.a11y-esp p,html.a11y-esp li{margin-bottom:.6em}
+html.a11y-lnk main a,html.a11y-lnk main .lnk{text-decoration:underline;text-underline-offset:3px}
+html.a11y-mov *,html.a11y-mov *::before,html.a11y-mov *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+html.a11y-foco :focus-visible{outline:4px solid #FFB000!important;outline-offset:3px!important;box-shadow:0 0 0 7px #002B66!important}
+
+/* Panel de preferencias (dentro de Ayuda: 3.2.6 Ayuda coherente, siempre en el mismo lugar) */
+.a11y-set{display:grid;gap:14px;margin:4px 0 6px}
+.a11y-set fieldset{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin:0}
+.a11y-set legend{font-weight:600;font-size:14px;padding:0 4px}
+.a11y-seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.a11y-seg label{flex:1 1 0;min-width:72px}
+.a11y-seg input{position:absolute;opacity:0;width:1px;height:1px}
+.a11y-seg span{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid var(--line);border-radius:8px;font-weight:600;cursor:pointer;background:#fff;color:var(--ink)}
+.a11y-seg input:checked+span{background:var(--az-800);border-color:var(--az-800);color:#fff}
+.a11y-seg input:focus-visible+span{outline:3px solid var(--az-300);outline-offset:2px}
+.a11y-sw{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:6px 0;cursor:pointer}
+.a11y-sw input{width:22px;height:22px;margin:2px 0 0;flex:none;accent-color:var(--az-800)}
+.a11y-sw small{display:block;color:var(--muted);font-size:12.5px;line-height:1.4}
+
+/* 1.4.10 Reajuste: con el menú lateral abierto, las tablas anchas (Postulantes, Empresas)
+   se recortaban; ahora se desplazan dentro de su marco y ninguna columna queda oculta. */
+.tblw{overflow-x:auto!important;overscroll-behavior-x:contain}
+.meta a{display:flex;align-items:center;min-height:24px}
