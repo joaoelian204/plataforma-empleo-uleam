@@ -1,5 +1,13 @@
 # Empleo ULEAM — Prototipo funcional
 
+<p align="center">
+  <a href="https://joaoelian204.github.io/plataforma-empleo-uleam/"><img src="docs/demo.gif" width="100%" alt="Recorrido por Empleo ULEAM: inicio, vacantes, área del candidato, hoja de vida, empresa, postulantes y tablero de administración" /></a>
+</p>
+
+<p align="center">
+  <a href="https://joaoelian204.github.io/plataforma-empleo-uleam/"><img src="https://img.shields.io/badge/Ver_el_prototipo-004499?style=for-the-badge" alt="Ver el prototipo" /></a>
+</p>
+
 **Plataforma Integral de Empleo y Centro de Negocios ULEAM** · Etapa 1: núcleo de empleo
 Proyecto final de IS-701 Diseño Centrado en el Usuario · 7.º nivel, paralelo A · Período 2026-2
 Docente: A.S. Oscar González López, Mg.
@@ -24,6 +32,13 @@ Prototipo web funcional con tres roles (candidato, empresa y administrador) que 
 | 6 | Kelly Dayana Canchingre Quevedo 
 
 | 7 | Jeremy Gabriel Pérez Castro 
+
+## Capturas
+
+| Candidato | Empresa | Administración |
+|---|---|---|
+| ![Área del candidato](docs/evidencias/capturas/05_candidato_mi_area.jpg) | ![Inicio de la empresa](docs/evidencias/capturas/09_empresa_inicio.jpg) | ![Tablero de administración](docs/evidencias/capturas/14_admin_tablero.jpg) |
+| ![Hoja de vida](docs/evidencias/capturas/08_candidato_hoja_de_vida.jpg) | ![Postulantes](docs/evidencias/capturas/10_empresa_postulantes_ats.jpg) | ![Moderación de vacantes](docs/evidencias/capturas/16_admin_moderacion_vacantes.jpg) |
 
 ## Usuarios y contraseñas de prueba
 
