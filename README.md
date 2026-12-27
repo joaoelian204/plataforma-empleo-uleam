@@ -19,19 +19,14 @@ Prototipo web funcional con tres roles (candidato, empresa y administrador) que 
 🔗 https://joaoelian204.github.io/plataforma-empleo-uleam/
 
 ## Integrantes
-| 1 | Joao Elian Moreira Palma 
 
-| 2 | David Javier Jaramillo Intriago 
-
-| 3 | Kevin Jhoan Calderón Santana 
-
-| 4 | Steven Ernesto Magallanes Loor 
-
-| 5 | Carlos Adrian Valencia Mendoza 
-
-| 6 | Kelly Dayana Canchingre Quevedo 
-
-| 7 | Jeremy Gabriel Pérez Castro 
+1. Joao Elian Moreira Palma
+2. David Javier Jaramillo Intriago
+3. Kevin Jhoan Calderón Santana
+4. Steven Ernesto Magallanes Loor
+5. Carlos Adrian Valencia Mendoza
+6. Kelly Dayana Canchingre Quevedo
+7. Jeremy Gabriel Pérez Castro
 
 ## Capturas
 
